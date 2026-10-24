@@ -2,7 +2,7 @@
 
 ## Plan before code
 
-Repo rule (`.cursor/rules/plan-before-changes.mdc`): for features, refactors, and non-trivial fixes, **propose a plan and wait for explicit approval** before editing. Questions and one-line clarifications do not need a plan. Crash regressions of a change just shipped may be fixed immediately when the cause is unambiguous.
+Repo rule (`.cursor/rules/plan-before-changes.mdc`): for features, refactors, and non-trivial fixes, **propose a plan and wait for explicit approval** before editing. Plans live in `/.plans/YYYYMMDD-HHmm-<task>.md`. When work is completed, superseded, or resolved, **never delete the plan**; update its header status with a resolution summary and move it to `/.plans/archive/`. Questions and one-line clarifications do not need a plan. Crash regressions of a change just shipped may be fixed immediately when the cause is unambiguous.
 
 ## Permissions (locked)
 
