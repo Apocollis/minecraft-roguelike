@@ -38,7 +38,7 @@ public class BlockColumns implements BlockBrush {
 
   @Override
   public BlockColumns copy() {
-    return new BlockColumns(blocks.stream().map(BlockBrush::copy).collect(Collectors.toList()));
+    return new BlockColumns(blocks.stream().map(BlockBrush::copy).toList());
   }
 
 }

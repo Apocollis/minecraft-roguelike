@@ -195,7 +195,7 @@ public final class TickBudget {
     if (fullTps) {
       return Math.max(MIN_DRAIN_NANOS, remainingNanos);
     }
-    return Math.max(MIN_DRAIN_NANOS, Math.min(MAX_DRAIN_NANOS, remainingNanos));
+    return Math.clamp(remainingNanos, MIN_DRAIN_NANOS, MAX_DRAIN_NANOS);
   }
 
   /**

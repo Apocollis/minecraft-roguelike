@@ -34,21 +34,14 @@ public enum Wood {
   }
 
   private BlockType getLeavesBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_LEAVES;
-      case SPRUCE:
-        return BlockType.SPRUCE_LEAVES;
-      case BIRCH:
-        return BlockType.BIRCH_LEAVES;
-      case JUNGLE:
-        return BlockType.JUNGLE_LEAVES;
-      case ACACIA:
-        return BlockType.ACACIA_LEAVES2;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_LEAVES;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_LEAVES;
+      case SPRUCE -> BlockType.SPRUCE_LEAVES;
+      case BIRCH -> BlockType.BIRCH_LEAVES;
+      case JUNGLE -> BlockType.JUNGLE_LEAVES;
+      case ACACIA -> BlockType.ACACIA_LEAVES2;
+      case DARK_OAK -> BlockType.DARK_OAK_LEAVES;
+    };
   }
 
   public SingleBlockBrush getLeaves() {
@@ -56,21 +49,14 @@ public enum Wood {
   }
 
   public BlockType getPlanksBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_PLANK;
-      case SPRUCE:
-        return BlockType.SPRUCE_PLANK;
-      case BIRCH:
-        return BlockType.BIRCH_PLANK;
-      case JUNGLE:
-        return BlockType.JUNGLE_PLANK;
-      case ACACIA:
-        return BlockType.ACACIA_PLANK;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_PLANK;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_PLANK;
+      case SPRUCE -> BlockType.SPRUCE_PLANK;
+      case BIRCH -> BlockType.BIRCH_PLANK;
+      case JUNGLE -> BlockType.JUNGLE_PLANK;
+      case ACACIA -> BlockType.ACACIA_PLANK;
+      case DARK_OAK -> BlockType.DARK_OAK_PLANK;
+    };
   }
 
   public SingleBlockBrush getPlanks() {
@@ -78,21 +64,14 @@ public enum Wood {
   }
 
   private BlockType getLogBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_LOG;
-      case SPRUCE:
-        return BlockType.SPRUCE_LOG;
-      case BIRCH:
-        return BlockType.BIRCH_LOG;
-      case JUNGLE:
-        return BlockType.JUNGLE_LOG;
-      case ACACIA:
-        return BlockType.ACACIA_LOG;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_LOG;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_LOG;
+      case SPRUCE -> BlockType.SPRUCE_LOG;
+      case BIRCH -> BlockType.BIRCH_LOG;
+      case JUNGLE -> BlockType.JUNGLE_LOG;
+      case ACACIA -> BlockType.ACACIA_LOG;
+      case DARK_OAK -> BlockType.DARK_OAK_LOG;
+    };
   }
 
   public BlockBrush getLog() {
@@ -100,21 +79,14 @@ public enum Wood {
   }
 
   private BlockType getFenceBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_FENCE;
-      case SPRUCE:
-        return BlockType.SPRUCE_FENCE;
-      case BIRCH:
-        return BlockType.BIRCH_FENCE;
-      case JUNGLE:
-        return BlockType.JUNGLE_FENCE;
-      case ACACIA:
-        return BlockType.ACACIA_FENCE;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_FENCE;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_FENCE;
+      case SPRUCE -> BlockType.SPRUCE_FENCE;
+      case BIRCH -> BlockType.BIRCH_FENCE;
+      case JUNGLE -> BlockType.JUNGLE_FENCE;
+      case ACACIA -> BlockType.ACACIA_FENCE;
+      case DARK_OAK -> BlockType.DARK_OAK_FENCE;
+    };
   }
 
   public SingleBlockBrush getFence() {
@@ -122,111 +94,69 @@ public enum Wood {
   }
 
   private BlockType getStairsBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_STAIRS;
-      case SPRUCE:
-        return BlockType.SPRUCE_STAIRS;
-      case BIRCH:
-        return BlockType.BIRCH_STAIRS;
-      case JUNGLE:
-        return BlockType.JUNGLE_STAIRS;
-      case ACACIA:
-        return BlockType.ACACIA_STAIRS;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_STAIRS;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_STAIRS;
+      case SPRUCE -> BlockType.SPRUCE_STAIRS;
+      case BIRCH -> BlockType.BIRCH_STAIRS;
+      case JUNGLE -> BlockType.JUNGLE_STAIRS;
+      case ACACIA -> BlockType.ACACIA_STAIRS;
+      case DARK_OAK -> BlockType.DARK_OAK_STAIRS;
+    };
   }
 
   public StairsBlock getStairs() {
-    switch (this) {
-      default:
-      case OAK:
-        return StairsBlock.oak();
-      case SPRUCE:
-        return StairsBlock.spruce();
-      case BIRCH:
-        return StairsBlock.birch();
-      case JUNGLE:
-        return StairsBlock.jungle();
-      case ACACIA:
-        return StairsBlock.acacia();
-      case DARK_OAK:
-        return StairsBlock.darkOak();
-    }
+    return switch (this) {
+      case OAK -> StairsBlock.oak();
+      case SPRUCE -> StairsBlock.spruce();
+      case BIRCH -> StairsBlock.birch();
+      case JUNGLE -> StairsBlock.jungle();
+      case ACACIA -> StairsBlock.acacia();
+      case DARK_OAK -> StairsBlock.darkOak();
+    };
   }
 
   public BlockType getSlabsBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_SLAB;
-      case SPRUCE:
-        return BlockType.SPRUCE_SLAB;
-      case BIRCH:
-        return BlockType.BIRCH_SLAB;
-      case JUNGLE:
-        return BlockType.JUNGLE_SLAB;
-      case ACACIA:
-        return BlockType.ACACIA_SLAB;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_SLAB;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_SLAB;
+      case SPRUCE -> BlockType.SPRUCE_SLAB;
+      case BIRCH -> BlockType.BIRCH_SLAB;
+      case JUNGLE -> BlockType.JUNGLE_SLAB;
+      case ACACIA -> BlockType.ACACIA_SLAB;
+      case DARK_OAK -> BlockType.DARK_OAK_SLAB;
+    };
   }
 
   public SlabBlock getSlabs() {
-    switch (this) {
-      default:
-      case OAK:
-        return SlabBlock.oak();
-      case SPRUCE:
-        return SlabBlock.spruce();
-      case BIRCH:
-        return SlabBlock.birch();
-      case JUNGLE:
-        return SlabBlock.jungle();
-      case ACACIA:
-        return SlabBlock.acacia();
-      case DARK_OAK:
-        return SlabBlock.darkOak();
-    }
+    return switch (this) {
+      case OAK -> SlabBlock.oak();
+      case SPRUCE -> SlabBlock.spruce();
+      case BIRCH -> SlabBlock.birch();
+      case JUNGLE -> SlabBlock.jungle();
+      case ACACIA -> SlabBlock.acacia();
+      case DARK_OAK -> SlabBlock.darkOak();
+    };
   }
 
   public DoorBlock getDoor() {
-    switch (this) {
-      default:
-      case OAK:
-        return DoorBlock.oak();
-      case SPRUCE:
-        return DoorBlock.spruce();
-      case BIRCH:
-        return DoorBlock.birch();
-      case JUNGLE:
-        return DoorBlock.jungle();
-      case ACACIA:
-        return DoorBlock.acacia();
-      case DARK_OAK:
-        return DoorBlock.darkOak();
-    }
+    return switch (this) {
+      case OAK -> DoorBlock.oak();
+      case SPRUCE -> DoorBlock.spruce();
+      case BIRCH -> DoorBlock.birch();
+      case JUNGLE -> DoorBlock.jungle();
+      case ACACIA -> DoorBlock.acacia();
+      case DARK_OAK -> DoorBlock.darkOak();
+    };
   }
 
   public BlockType getSaplingBlockType() {
-    switch (this) {
-      default:
-      case OAK:
-        return BlockType.OAK_SAPLING;
-      case SPRUCE:
-        return BlockType.SPRUCE_SAPLING;
-      case BIRCH:
-        return BlockType.BIRCH_SAPLING;
-      case JUNGLE:
-        return BlockType.JUNGLE_SAPLING;
-      case ACACIA:
-        return BlockType.ACACIA_SAPLING;
-      case DARK_OAK:
-        return BlockType.DARK_OAK_SAPLING;
-    }
+    return switch (this) {
+      case OAK -> BlockType.OAK_SAPLING;
+      case SPRUCE -> BlockType.SPRUCE_SAPLING;
+      case BIRCH -> BlockType.BIRCH_SAPLING;
+      case JUNGLE -> BlockType.JUNGLE_SAPLING;
+      case ACACIA -> BlockType.ACACIA_SAPLING;
+      case DARK_OAK -> BlockType.DARK_OAK_SAPLING;
+    };
   }
 
   public SingleBlockBrush getSapling() {

@@ -75,7 +75,7 @@ public class LootRuleManagerTest {
 
   public void assertChestContains(RldItem... items) {
     verify(mockTreasureChest, times(items.length)).setRandomEmptySlot(itemStackCaptor.capture());
-    List<RldItem> capturedItems = itemStackCaptor.getAllValues().stream().map(RldItemStack::getItem).collect(Collectors.toList());
+    List<RldItem> capturedItems = itemStackCaptor.getAllValues().stream().map(RldItemStack::getItem).toList();
     assertThat(capturedItems.size()).isEqualTo(items.length);
     assertThat(capturedItems).containsExactly(items);
   }

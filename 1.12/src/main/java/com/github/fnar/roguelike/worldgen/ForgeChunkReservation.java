@@ -84,7 +84,7 @@ public class ForgeChunkReservation implements ChunkReservation {
     if (chunk != null) {
       return chunk.isTerrainPopulated() ? ChunkLoadState.LOADED_POPULATED : ChunkLoadState.LOADED_UNPOPULATED;
     }
-    if (world instanceof WorldServer && ((WorldServer) world).getChunkProvider().isChunkGeneratedAt(chunkX, chunkZ)) {
+    if (world instanceof WorldServer worldServer && worldServer.getChunkProvider().isChunkGeneratedAt(chunkX, chunkZ)) {
       return ChunkLoadState.ON_DISK;
     }
     return ChunkLoadState.UNGENERATED;
@@ -163,7 +163,14 @@ public class ForgeChunkReservation implements ChunkReservation {
         return ticket;
       }
     }
-    return null;
+    if (Roguelike.instance == null) {
+      return null;
+    }
+    Ticket ticket = ForgeChunkManager.requestTicket(Roguelike.instance, world, ForgeChunkManager.Type.NORMAL);
+    if (ticket != null) {
+      tickets.add(ticket);
+    }
+    return ticket;
   }
 
   /**

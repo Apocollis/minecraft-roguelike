@@ -56,14 +56,14 @@ public class BlockPattern {
     String[] slices = pattern.split(sliceDelimiter);
     return Arrays.stream(slices)
         .map(this::parseSlice)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   private List<List<BlockBrush>> parseSlice(String slicePattern) {
     String[] rows = slicePattern.split(rowDelimiter);
     return Arrays.stream(rows)
         .map(this::parseRow)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   private List<BlockBrush> parseRow(String row) {
@@ -73,7 +73,7 @@ public class BlockPattern {
     return Arrays.stream(row.split(blockDelimiter))
         .map(str -> str.charAt(0))
         .map(blockBrushMap::get)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   public void setSliceDelimiter(String sliceDelimiter) {

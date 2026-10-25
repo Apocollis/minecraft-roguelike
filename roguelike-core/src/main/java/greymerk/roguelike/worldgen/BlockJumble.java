@@ -44,7 +44,7 @@ public class BlockJumble implements BlockBrush {
 
   @Override
   public BlockJumble copy() {
-    return new BlockJumble(blocks.stream().map(BlockBrush::copy).collect(Collectors.toList()));
+    return new BlockJumble(blocks.stream().map(BlockBrush::copy).toList());
   }
 
 }

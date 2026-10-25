@@ -151,7 +151,7 @@ public class DungeonSettings {
 
   public int getNumLevels() {
     if (numLevels != null) {
-      return Math.max(1, Math.min(MAXIMUM_COUNT_OF_LEVELS, numLevels));
+      return Math.clamp(numLevels, 1, MAXIMUM_COUNT_OF_LEVELS);
     }
     if (levels.isEmpty()) {
       return MAXIMUM_COUNT_OF_LEVELS;

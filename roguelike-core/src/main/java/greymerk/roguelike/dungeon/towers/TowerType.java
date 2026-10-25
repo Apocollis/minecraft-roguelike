@@ -82,7 +82,7 @@ public enum TowerType {
     return Arrays.stream(values())
         .map(TowerType::toString)
         .map(String::toLowerCase)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   public Tower instantiate(WorldEditor worldEditor) {

@@ -23,7 +23,7 @@ Populate (or `/roguelike dungeon`) creates a `DungeonBuildJob` and **queues** it
 
 Tasks split into steps; a `DungeonStep` can add follow-ups that run right after it (foundation columns per layer, one step per lintel) and a label for the slow-step log (`Slow dungeon step …ms`). Unfinished jobs are dropped on world unload.
 
-`PREPARE_CHUNKS` (`ChunkPreparePolicy`): footprint = inner chunks (layout boxes, tower) plus a one-chunk margin. Loads and populates interleave. A populate-set chunk (inner plus the −X/−Z border, whose populate decorates into inner chunks) is populated once its +X, +Z and +XZ neighbours are loaded. The nearest footprint chunk to a player, or to the dungeon if no player is in the world, is chosen first. The +X/+Z rim is load-only. Suppressed populates outside the set (`MixinChunkPopulateGate` during `loadSuppressed`) run after the footprint's own loads and populates. Chunk Steward must list `roguelike` in `populate.ticketExemptMods` (default), or footprint populates can be deferred past the build; startup warns if not. An older lazychunks jar is checked the same way when that mod is loaded instead.
+`PREPARE_CHUNKS` (`ChunkPreparePolicy`): footprint = inner chunks (layout boxes, tower) plus a one-chunk margin. Loads and populates interleave. Every footprint chunk (including the margin rim) and any chunk within one chunk of the footprint that is already `LOADED_UNPOPULATED` is populated once its +X, +Z and +XZ neighbours are loaded, and held until the build releases its chunks. Each ready chunk is attempted at most once per tick so a deferred populate cannot spin the server. The nearest chunk to a player, or to the dungeon if no player is in the world, is chosen first. Suppressed populates outside the set (`MixinChunkPopulateGate` during `loadSuppressed`) run after the footprint's own loads and populates. Chunk Steward must list `roguelike` in `populate.ticketExemptMods` (default), or footprint populates can be deferred past the build; startup warns if not. An older lazychunks jar is checked the same way when that mod is loaded instead.
 
 On **job complete** (`DungeonBuildJob.complete`):
 
@@ -65,7 +65,7 @@ Only 10-level dungeons get `BottomLevelSupports`. A pit room never digs below th
 
 - Bulk `chunk.setBlockState` for **every state without a tile entity that is not a liquid**. Tile entities and liquids stay on `world.setBlockState(…, 2)`. No neighbour updates are added (flag 2 sends none); adjacent observers are pulsed as flag 2 does.
 - Light: every position whose light opacity or value changed is queued (deduplicated) and drained with `world.checkLight` within the tick budget. Skips are logged as missing-chunk (a footprint bug) or height skips.
-- Chunk packets go only to players watching the chunk (`PlayerChunkMapEntry`), at most every 20 ticks per chunk, plus a final send after the drain.
+- Chunk packets go only to players watching the chunk (`PlayerChunkMapEntry.sendToPlayer`, so Depths Update's below-zero sections reach the client), at most every 20 ticks per chunk, plus a final send after the drain.
 - Settings JSON is parsed once and cached; `/roguelike settings reload` and `/roguelike config reload` clear it.
 - Loaded-chunk checks peek `ChunkProviderServer.loadedChunks` (`id2ChunkMap` in the old snapshot mappings); `getLoadedChunk` cancels pending unloads and must not be used for polling.
 

@@ -199,8 +199,8 @@ public final class VanillaStructureScanner {
     if (type.isInstance(node)) {
       return node;
     }
-    if (node instanceof ChunkProviderServer) {
-      return ((ChunkProviderServer) node).chunkGenerator;
+    if (node instanceof ChunkProviderServer server) {
+      return server.chunkGenerator;
     }
     for (Field field : fieldsOf(node.getClass())) {
       Object value = read(field, node);
@@ -220,10 +220,10 @@ public final class VanillaStructureScanner {
     }
     for (Field field : fieldsOf(node.getClass())) {
       Object value = read(field, node);
-      if (value instanceof MapGenStructure) {
-        VanillaStructure type = classify((MapGenStructure) value);
+      if (value instanceof MapGenStructure structure) {
+        VanillaStructure type = classify(structure);
         if (type != null && !found.containsKey(type)) {
-          found.put(type, (MapGenStructure) value);
+          found.put(type, structure);
         }
       } else if (value instanceof IChunkGenerator) {
         // A generator that wraps another one (e.g. a dimension mod around the overworld generator).
@@ -234,39 +234,31 @@ public final class VanillaStructureScanner {
 
   /** Vanilla type first; the name is a fallback for generators that do not extend the vanilla class. */
   private static VanillaStructure classify(MapGenStructure generator) {
-    if (generator instanceof MapGenVillage) {
-      return VanillaStructure.VILLAGE;
-    }
-    if (generator instanceof MapGenMineshaft) {
-      return VanillaStructure.MINESHAFT;
-    }
-    if (generator instanceof MapGenStronghold) {
-      return VanillaStructure.STRONGHOLD;
-    }
-    if (generator instanceof MapGenScatteredFeature) {
-      return VanillaStructure.TEMPLE;
-    }
-    if (generator instanceof StructureOceanMonument) {
-      return VanillaStructure.MONUMENT;
-    }
-    if (generator instanceof WoodlandMansion) {
-      return VanillaStructure.MANSION;
-    }
-    String name;
-    try {
-      name = generator.getStructureName();
-    } catch (Exception e) {
-      return null;
-    }
-    if (name == null) {
-      return null;
-    }
-    for (VanillaStructure type : VanillaStructure.values()) {
-      if (name.equalsIgnoreCase(VanillaStructure.getName(type))) {
-        return type;
+    return switch (generator) {
+      case MapGenVillage v -> VanillaStructure.VILLAGE;
+      case MapGenMineshaft m -> VanillaStructure.MINESHAFT;
+      case MapGenStronghold s -> VanillaStructure.STRONGHOLD;
+      case MapGenScatteredFeature t -> VanillaStructure.TEMPLE;
+      case StructureOceanMonument m -> VanillaStructure.MONUMENT;
+      case WoodlandMansion m -> VanillaStructure.MANSION;
+      default -> {
+        String name;
+        try {
+          name = generator.getStructureName();
+        } catch (Exception e) {
+          yield null;
+        }
+        if (name == null) {
+          yield null;
+        }
+        for (VanillaStructure type : VanillaStructure.values()) {
+          if (name.equalsIgnoreCase(VanillaStructure.getName(type))) {
+            yield type;
+          }
+        }
+        yield null;
       }
-    }
-    return null;
+    };
   }
 
   private static List<Field> fieldsOf(Class<?> type) {

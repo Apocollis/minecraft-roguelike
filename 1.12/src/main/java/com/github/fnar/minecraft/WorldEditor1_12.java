@@ -43,7 +43,6 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.network.play.server.SPacketChunkData;
 import net.minecraft.server.management.PlayerChunkMapEntry;
 import net.minecraft.tileentity.*;
 import net.minecraft.util.ResourceLocation;
@@ -60,8 +59,14 @@ import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -133,16 +138,16 @@ public class WorldEditor1_12 implements WorldEditor {
   private static final Set<String> USED_DUNGEON_WAYSTONE_NAMES = ConcurrentHashMap.newKeySet();
 
   private final World world;
-  private final Map<BlockType, Integer> stats = new HashMap<>();
+  private final int[] stats = new int[BlockType.values().length];
   private final Random random;
   private final TreasureManager treasureManager;
   /** Positions whose light opacity or light value changed in bulk mode, deduplicated, in order. */
-  private final LinkedHashSet<BlockPos> pendingLight = new LinkedHashSet<>();
+  private final LongLinkedOpenHashSet pendingLight = new LongLinkedOpenHashSet();
   /** Chunks changed since they were last sent to players. */
-  private final Set<ChunkPos> dirtyChunks = new LinkedHashSet<>();
+  private final LongLinkedOpenHashSet dirtyChunks = new LongLinkedOpenHashSet();
   /** Every chunk changed during this editor's builds, for the final send. */
-  private final Set<ChunkPos> changedChunks = new LinkedHashSet<>();
-  private final Map<ChunkPos, Long> lastSentTick = new HashMap<>();
+  private final LongLinkedOpenHashSet changedChunks = new LongLinkedOpenHashSet();
+  private final Long2LongMap lastSentTick = new Long2LongOpenHashMap();
   private final List<BlockPos> bulkLiquids = new ArrayList<>();
 
   private int bulkDepth;
@@ -152,14 +157,24 @@ public class WorldEditor1_12 implements WorldEditor {
   private long lightHeightSkips;
   private int lightHeightSkipMinY = Integer.MAX_VALUE;
   private int lightHeightSkipMaxY = Integer.MIN_VALUE;
-  private IBlockState mappedStateCache;
-  private SingleBlockBrush mappedBrushCache;
-  private Direction mappedFacingCache;
-  private int mappedExtraCache = Integer.MIN_VALUE;
+
+  private static final int BRUSH_CACHE_SIZE = 16;
+  private static final int BRUSH_CACHE_MASK = BRUSH_CACHE_SIZE - 1;
+  private final SingleBlockBrush[] cachedBrushes = new SingleBlockBrush[BRUSH_CACHE_SIZE];
+  private final Direction[] cachedFacings = new Direction[BRUSH_CACHE_SIZE];
+  private final int[] cachedExtras = new int[BRUSH_CACHE_SIZE];
+  private final IBlockState[] cachedStates = new IBlockState[BRUSH_CACHE_SIZE];
+
+  private int cachedChunkX = Integer.MIN_VALUE;
+  private int cachedChunkZ = Integer.MIN_VALUE;
+  private Chunk cachedChunk;
+  private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
+
   private String dungeonWaystoneName;
 
   public WorldEditor1_12(World world) {
     this.world = world;
+    this.lastSentTick.defaultReturnValue(-1L);
     random = new Random(Objects.hash(getSeed()));
     treasureManager = new TreasureManager(random);
   }
@@ -220,15 +235,10 @@ public class WorldEditor1_12 implements WorldEditor {
       return;
     }
 
-    TileEntity tileEntity = getTileEntity(cursor);
-    if (tileEntity == null) {
-      return;
-    }
-    if (!(tileEntity instanceof TileEntitySkull)) {
+    if (!(getTileEntity(cursor) instanceof TileEntitySkull tileEntitySkull)) {
       return;
     }
 
-    TileEntitySkull tileEntitySkull = (TileEntitySkull) tileEntity;
     setSkullType(tileEntitySkull, type);
     setSkullRotation(editor.getRandom(), tileEntitySkull, dir);
   }
@@ -238,8 +248,22 @@ public class WorldEditor1_12 implements WorldEditor {
     return getBlockStateAt(coord).getMaterial().isSolid();
   }
 
+  private Chunk getChunk(BlockPos pos) {
+    int cx = pos.getX() >> 4;
+    int cz = pos.getZ() >> 4;
+    if (cx == cachedChunkX && cz == cachedChunkZ && cachedChunk != null) {
+      return cachedChunk;
+    }
+    Chunk chunk = world.getChunk(pos);
+    cachedChunkX = cx;
+    cachedChunkZ = cz;
+    cachedChunk = chunk;
+    return chunk;
+  }
+
   private IBlockState getBlockStateAt(Coord coord) {
-    return world.getBlockState(BlockPosMapper1_12.map(coord));
+    scratchPos.setPos(coord.getX(), coord.getY(), coord.getZ());
+    return getChunk(scratchPos).getBlockState(scratchPos);
   }
 
   @Override
@@ -281,23 +305,60 @@ public class WorldEditor1_12 implements WorldEditor {
 
   @Override
   public boolean setBlock(Coord coord, SingleBlockBrush singleBlockBrush, boolean fillAir, boolean replaceSolid) {
-    if (fillAir && replaceSolid) {
-      if (isIrreplaceableBlock(coord)) {
+    int x = coord.getX();
+    int y = coord.getY();
+    int z = coord.getZ();
+
+    if (bulkDepth > 0) {
+      scratchPos.setPos(x, y, z);
+      Chunk chunk = getChunk(scratchPos);
+      IBlockState old = chunk.getBlockState(scratchPos);
+
+      if (fillAir && replaceSolid) {
+        if (IRREPLACEABLE_BLOCKS.contains(old.getBlock())) {
+          return false;
+        }
+      } else {
+        if (IRREPLACEABLE_BLOCKS.contains(old.getBlock())) {
+          return false;
+        }
+        if (!fillAir && old.getBlock().isAir(old, world, scratchPos)) {
+          return false;
+        }
+        if (!replaceSolid && old.getMaterial().isSolid()) {
+          return false;
+        }
+      }
+
+      IBlockState state = mapBrushCached(singleBlockBrush);
+      if (state == null) {
         return false;
       }
-    } else if (cantReplaceBlock(coord, fillAir, replaceSolid)) {
-      return false;
-    }
 
-    IBlockState state = mapBrushCached(singleBlockBrush);
-    if (state == null) {
-      return false;
-    }
-
-    BlockPos pos = BlockPosMapper1_12.map(coord);
-    if (bulkDepth > 0 && canBulkPlace(state)) {
-      bulkPlace(pos, state);
+      if (canBulkPlace(state)) {
+        bulkPlace(scratchPos, state, chunk, old);
+      } else {
+        BlockPos immutable = scratchPos.toImmutable();
+        world.setBlockState(immutable, state, 2);
+        if (state.getMaterial().isLiquid()) {
+          scheduleLiquidFlow(immutable);
+        }
+      }
     } else {
+      if (fillAir && replaceSolid) {
+        if (isIrreplaceableBlock(coord)) {
+          return false;
+        }
+      } else if (cantReplaceBlock(coord, fillAir, replaceSolid)) {
+        return false;
+      }
+
+      IBlockState state = mapBrushCached(singleBlockBrush);
+      if (state == null) {
+        return false;
+      }
+
+      BlockPos pos = BlockPosMapper1_12.map(coord);
       world.setBlockState(pos, state, 2);
       if (state.getMaterial().isLiquid()) {
         scheduleLiquidFlow(pos);
@@ -309,47 +370,48 @@ public class WorldEditor1_12 implements WorldEditor {
     BlockType blockType = singleBlockBrush.getBlockType();
     // block type is null when it's a block from JSON
     if (blockType != null) {
-      stats.merge(blockType, 1, Integer::sum);
+      stats[blockType.ordinal()]++;
     }
 
     return true;
   }
 
   private IBlockState mapBrushCached(SingleBlockBrush brush) {
+    Direction facing = brush.getFacing();
     int extra = mappingExtra(brush);
-    if (brush == mappedBrushCache
-        && brush.getFacing() == mappedFacingCache
-        && extra == mappedExtraCache
-        && mappedStateCache != null) {
-      return mappedStateCache;
+    int slot = (System.identityHashCode(brush) ^ (facing != null ? facing.ordinal() : 0) ^ extra) & BRUSH_CACHE_MASK;
+    if (cachedBrushes[slot] == brush
+        && cachedFacings[slot] == facing
+        && cachedExtras[slot] == extra
+        && cachedStates[slot] != null) {
+      return cachedStates[slot];
     }
+    IBlockState state;
     try {
-      mappedStateCache = BlockMapper1_12.map(brush);
+      state = BlockMapper1_12.map(brush);
     } catch (CouldNotMapBlockException e) {
       logger.info(e);
-      mappedStateCache = null;
-      mappedBrushCache = null;
       return null;
     }
-    mappedBrushCache = brush;
-    mappedFacingCache = brush.getFacing();
-    mappedExtraCache = extra;
-    return mappedStateCache;
+    cachedBrushes[slot] = brush;
+    cachedFacings[slot] = facing;
+    cachedExtras[slot] = extra;
+    cachedStates[slot] = state;
+    return state;
   }
 
   private static int mappingExtra(SingleBlockBrush brush) {
     int extra = 0;
-    if (brush instanceof StairsBlock) {
-      extra |= ((StairsBlock) brush).isUpsideDown() ? 1 : 0;
+    if (brush instanceof StairsBlock stairs) {
+      extra |= stairs.isUpsideDown() ? 1 : 0;
     }
-    if (brush instanceof SlabBlock) {
-      SlabBlock slab = (SlabBlock) brush;
+    if (brush instanceof SlabBlock slab) {
       extra |= slab.isTop() ? 2 : 0;
       extra |= slab.isFullBlock() ? 4 : 0;
       extra |= slab.isSeamless() ? 8 : 0;
     }
-    if (brush instanceof ColoredBlock) {
-      extra |= ((ColoredBlock) brush).getColor().ordinal() << 4;
+    if (brush instanceof ColoredBlock colored) {
+      extra |= colored.getColor().ordinal() << 4;
     }
     extra |= brush.isWaterlogged() ? 1 << 12 : 0;
     return extra;
@@ -367,24 +429,22 @@ public class WorldEditor1_12 implements WorldEditor {
     return !state.getBlock().hasTileEntity(state) && !state.getMaterial().isLiquid();
   }
 
-  private void bulkPlace(BlockPos pos, IBlockState state) {
-    Chunk chunk = world.getChunk(pos);
-    IBlockState old = chunk.getBlockState(pos);
+  private void bulkPlace(BlockPos pos, IBlockState state, Chunk chunk, IBlockState old) {
     int oldOpacity = old.getLightOpacity(world, pos);
     int oldLight = old.getLightValue(world, pos);
     if (chunk.setBlockState(pos, state) == null) {
       return;
     }
     if (state.getLightOpacity(world, pos) != oldOpacity || state.getLightValue(world, pos) != oldLight) {
-      if (pendingLight.add(pos.toImmutable())) {
+      if (pendingLight.add(pos.toLong())) {
         lightQueued++;
       }
     }
     // What today's flag-2 world path does after placing: pulse adjacent observers only.
     world.updateObservingBlocksAt(pos, state.getBlock());
-    ChunkPos chunkPos = chunk.getPos();
-    dirtyChunks.add(chunkPos);
-    changedChunks.add(chunkPos);
+    long chunkCoord = ChunkPos.asLong(chunk.x, chunk.z);
+    dirtyChunks.add(chunkCoord);
+    changedChunks.add(chunkCoord);
   }
 
   @Override
@@ -419,7 +479,7 @@ public class WorldEditor1_12 implements WorldEditor {
     if (deadline < 0 && budgetNanos > 0) {
       deadline = Long.MAX_VALUE;
     }
-    Iterator<BlockPos> it = pendingLight.iterator();
+    LongIterator it = pendingLight.iterator();
     int sinceCheck = 0;
     while (it.hasNext()) {
       if (++sinceCheck >= 16) {
@@ -428,8 +488,9 @@ public class WorldEditor1_12 implements WorldEditor {
           return;
         }
       }
-      BlockPos pos = it.next();
+      long packed = it.nextLong();
       it.remove();
+      BlockPos pos = BlockPos.fromLong(packed);
       if (!world.isAreaLoaded(pos, LIGHT_AREA_RADIUS, false)) {
         recordLightSkip(pos);
         continue;
@@ -481,6 +542,9 @@ public class WorldEditor1_12 implements WorldEditor {
   public void clearPendingLight() {
     pendingLight.clear();
     bulkLiquids.clear();
+    cachedChunk = null;
+    cachedChunkX = Integer.MIN_VALUE;
+    cachedChunkZ = Integer.MIN_VALUE;
   }
 
   @Override
@@ -559,10 +623,11 @@ public class WorldEditor1_12 implements WorldEditor {
   }
 
   /**
-   * Full-chunk packets through each chunk's {@code PlayerChunkMapEntry}, so only players watching
-   * the chunk get it (a radius check could send a client a chunk it never gets an unload for).
-   * A chunk is resent at most every {@link #CHUNK_RESEND_TICKS} ticks while it keeps changing; the
-   * final send after the light drain ignores that window.
+   * Full-chunk packets through each chunk's {@code PlayerChunkMapEntry.sendToPlayer}, so only
+   * players watching the chunk get it (a radius check could send a client a chunk it never gets an
+   * unload for) and mods that patch the full-chunk section mask (Depths Update's below-zero
+   * sections) include all sections. A chunk is resent at most every {@link #CHUNK_RESEND_TICKS}
+   * ticks while it keeps changing; the final send after the light drain ignores that window.
    */
   @Override
   public void sendChangedChunks(boolean ignoreResendWindow) {
@@ -572,23 +637,27 @@ public class WorldEditor1_12 implements WorldEditor {
     }
     WorldServer worldServer = (WorldServer) world;
     long now = world.getTotalWorldTime();
-    Set<ChunkPos> toSend = ignoreResendWindow ? changedChunks : dirtyChunks;
-    Iterator<ChunkPos> it = toSend.iterator();
+    LongLinkedOpenHashSet toSend = ignoreResendWindow ? changedChunks : dirtyChunks;
+    LongIterator it = toSend.iterator();
     while (it.hasNext()) {
-      ChunkPos chunkPos = it.next();
-      Long last = lastSentTick.get(chunkPos);
-      if (!ignoreResendWindow && last != null && now - last < CHUNK_RESEND_TICKS) {
+      long chunkCoord = it.nextLong();
+      long last = lastSentTick.get(chunkCoord);
+      if (!ignoreResendWindow && last != -1L && now - last < CHUNK_RESEND_TICKS) {
         continue;
       }
-      Chunk chunk = worldServer.getChunkProvider().loadedChunks.get(ChunkPos.asLong(chunkPos.x, chunkPos.z));
+      int cx = (int) chunkCoord;
+      int cz = (int) (chunkCoord >> 32);
+      Chunk chunk = worldServer.getChunkProvider().loadedChunks.get(chunkCoord);
       if (chunk != null) {
         chunk.markDirty();
-        PlayerChunkMapEntry entry = worldServer.getPlayerChunkMap().getEntry(chunkPos.x, chunkPos.z);
+        PlayerChunkMapEntry entry = worldServer.getPlayerChunkMap().getEntry(cx, cz);
         if (entry != null && entry.isSentToPlayers()) {
-          entry.sendPacket(new SPacketChunkData(chunk, 65535));
+          for (EntityPlayerMP player : entry.getWatchingPlayers()) {
+            entry.sendToPlayer(player);
+          }
         }
       }
-      lastSentTick.put(chunkPos, now);
+      lastSentTick.put(chunkCoord, now);
       if (!ignoreResendWindow) {
         it.remove();
       }
@@ -620,7 +689,10 @@ public class WorldEditor1_12 implements WorldEditor {
 
   @Override
   public boolean isAirBlock(Coord coord) {
-    return world.isAirBlock(BlockPosMapper1_12.map(coord));
+    scratchPos.setPos(coord.getX(), coord.getY(), coord.getZ());
+    Chunk chunk = getChunk(scratchPos);
+    IBlockState state = chunk.getBlockState(scratchPos);
+    return state.getBlock().isAir(state, world, scratchPos);
   }
 
   @Override
@@ -649,7 +721,14 @@ public class WorldEditor1_12 implements WorldEditor {
 
   @Override
   public Map<BlockType, Integer> getStats() {
-    return stats;
+    Map<BlockType, Integer> map = new EnumMap<>(BlockType.class);
+    BlockType[] types = BlockType.values();
+    for (int i = 0; i < stats.length; i++) {
+      if (stats[i] > 0) {
+        map.put(types[i], stats[i]);
+      }
+    }
+    return map;
   }
 
   @Override
@@ -673,18 +752,18 @@ public class WorldEditor1_12 implements WorldEditor {
     if (!singleBlockBrush.isBlockOfType(BlockType.BED)) {
       return;
     }
-    if (!(tileEntity instanceof TileEntityBed) || !(singleBlockBrush instanceof BedBlock)) {
+    if (!(tileEntity instanceof TileEntityBed bed) || !(singleBlockBrush instanceof BedBlock bedBlock)) {
       logger.error("Failed to paint bed at position {}. Current block at position is {}.", coord, getBlockStateAt(coord));
       return;
     }
 
-    ((TileEntityBed) tileEntity).setColor(ColoredBlockMapper1_12.toEnumDyeColor(((BedBlock) singleBlockBrush).getColor()));
+    bed.setColor(ColoredBlockMapper1_12.toEnumDyeColor(bedBlock.getColor()));
   }
 
   @Override
   public void setItem(Coord coord, int slot, RldItemStack itemStack) {
     TileEntity tileEntity = getTileEntity(coord);
-    if (!(tileEntity instanceof IInventory)) {
+    if (!(tileEntity instanceof IInventory inventory)) {
       return;
     }
     ItemStack forgeItemStack = null;
@@ -698,7 +777,6 @@ public class WorldEditor1_12 implements WorldEditor {
     }
 
     try {
-      IInventory inventory = (IInventory) tileEntity;
       inventory.setInventorySlotContents(slot, forgeItemStack);
       tileEntity.markDirty();
     } catch (NullPointerException nullPointerException) {
@@ -708,16 +786,9 @@ public class WorldEditor1_12 implements WorldEditor {
 
   @Override
   public void setFlowerPotContent(Coord coord, PlantType choice) {
-    TileEntity potEntity = getTileEntity(coord);
-
-    if (potEntity == null) {
+    if (!(getTileEntity(coord) instanceof TileEntityFlowerPot flowerPot)) {
       return;
     }
-    if (!(potEntity instanceof TileEntityFlowerPot)) {
-      return;
-    }
-
-    TileEntityFlowerPot flowerPot = (TileEntityFlowerPot) potEntity;
 
     try {
       ItemStack flowerItem = new PlantMapper1_12().map(new Plant(choice));
@@ -729,21 +800,26 @@ public class WorldEditor1_12 implements WorldEditor {
 
   @Override
   public void setLootTable(Coord coord, String table) {
-    ((TileEntityChest) getTileEntity(coord)).setLootTable(new ResourceLocation(table), getSeed(coord));
+    if (getTileEntity(coord) instanceof TileEntityChest chest) {
+      chest.setLootTable(new ResourceLocation(table), getSeed(coord));
+    }
   }
 
   @Override
   public int getCapacity(TreasureChest treasureChest) {
     TileEntity tileEntity = getTileEntity(treasureChest.getCoord());
-    if (!(tileEntity instanceof TileEntityLockableLoot)) {
+    if (!(tileEntity instanceof TileEntityLockableLoot lockableLoot)) {
       return 0;
     }
-    return ((TileEntityLockableLoot) tileEntity).getSizeInventory();
+    return lockableLoot.getSizeInventory();
   }
 
   @Override
   public boolean isEmptySlot(TreasureChest treasureChest, int slot) {
-    return ((TileEntityLockableLoot) getTileEntity(treasureChest.getCoord())).getStackInSlot(slot).isEmpty();
+    if (getTileEntity(treasureChest.getCoord()) instanceof TileEntityLockableLoot lockableLoot) {
+      return lockableLoot.getStackInSlot(slot).isEmpty();
+    }
+    return true;
   }
 
   @Override
@@ -752,8 +828,7 @@ public class WorldEditor1_12 implements WorldEditor {
 
     spawner.stroke(this, pos);
 
-    TileEntity tileentity = getTileEntity(pos);
-    if (!(tileentity instanceof TileEntityMobSpawner)) {
+    if (!(getTileEntity(pos) instanceof TileEntityMobSpawner tileEntity)) {
       return;
     }
 
@@ -764,11 +839,10 @@ public class WorldEditor1_12 implements WorldEditor {
 
     nbt.setTag("SpawnPotentials", SpawnPotentialMapper1_12.mapToNbt(spawner.getPotentials(), getRandom(), getLevel(pos.getY())));
 
-    TileEntityMobSpawner tileEntity = (TileEntityMobSpawner) tileentity;
     MobSpawnerBaseLogic spawnerLogic = tileEntity.getSpawnerBaseLogic();
     spawnerLogic.readFromNBT(nbt);
     spawnerLogic.updateSpawner();
-    tileentity.markDirty();
+    tileEntity.markDirty();
   }
 
   @Override
@@ -800,7 +874,7 @@ public class WorldEditor1_12 implements WorldEditor {
   public List<String> getBiomeTagNames(Coord pos) {
     return BiomeDictionary.getTypes(getBiomeAt(pos)).stream()
         .map(type -> type.getName() + " ")
-        .collect(Collectors.toList());
+        .toList();
   }
 
   @Override
@@ -1275,7 +1349,7 @@ public class WorldEditor1_12 implements WorldEditor {
 
   @Override
   public String toString() {
-    return stats.entrySet().stream()
+    return getStats().entrySet().stream()
         .map(pair -> pair.getKey().toString() + ": " + pair.getValue() + "\n")
         .collect(Collectors.joining());
   }

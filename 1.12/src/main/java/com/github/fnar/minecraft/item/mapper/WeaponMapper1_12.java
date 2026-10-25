@@ -24,12 +24,10 @@ public class WeaponMapper1_12 extends BaseItemMapper1_12<Weapon> {
   }
 
   private Item map(Weapon item, WeaponType weaponType, Quality quality) throws CouldNotMapItemException {
-    switch (weaponType) {
-      case BOW:
-        return EquipmentMapper1_12.map(quality, Items.BOW, Items.BOW, Items.BOW, Items.BOW, Items.BOW);
-      case SWORD:
-        return EquipmentMapper1_12.map(quality, Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD);
-    }
-    throw new CouldNotMapItemException(item);
+    return switch (weaponType) {
+      case BOW -> EquipmentMapper1_12.map(quality, Items.BOW, Items.BOW, Items.BOW, Items.BOW, Items.BOW);
+      case SWORD -> EquipmentMapper1_12.map(quality, Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD);
+      default -> throw new CouldNotMapItemException(item);
+    };
   }
 }

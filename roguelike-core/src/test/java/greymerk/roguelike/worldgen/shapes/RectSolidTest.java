@@ -44,9 +44,9 @@ public class RectSolidTest {
   @Test
   public void newRectWithRadius() {
     List<Coord> expectedCoords = IntStream.range(-2, 3)
-        .mapToObj(finalZ -> IntStream.range(-2, 3).mapToObj(x -> new Coord(x, 0, finalZ)).collect(Collectors.toList()))
+        .mapToObj(finalZ -> IntStream.range(-2, 3).mapToObj(x -> new Coord(x, 0, finalZ)).toList())
         .flatMap(List::stream)
-        .collect(Collectors.toList());
+        .toList();
 
     RectSolid actual = new Coord(0, 0, 0).newRect(3);
 

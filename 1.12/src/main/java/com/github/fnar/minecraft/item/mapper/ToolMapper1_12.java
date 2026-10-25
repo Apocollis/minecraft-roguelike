@@ -24,23 +24,16 @@ public class ToolMapper1_12 extends BaseItemMapper1_12<Tool> {
   }
 
   private Item map(Tool tool, ToolType toolType, Quality quality) throws CouldNotMapItemException {
-    switch (toolType) {
-      case AXE:
-        return EquipmentMapper1_12.map(quality, Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.GOLDEN_AXE, Items.DIAMOND_AXE);
-      case FISHING_ROD:
-        return Items.FISHING_ROD;
-      case FLINT_AND_STEEL:
-        return Items.FLINT_AND_STEEL;
-      case HOE:
-        return EquipmentMapper1_12.map(quality, Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.GOLDEN_HOE, Items.DIAMOND_HOE);
-      case PICKAXE:
-        return EquipmentMapper1_12.map(quality, Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE, Items.DIAMOND_PICKAXE);
-      case SHEARS:
-        return Items.SHEARS;
-      case SHOVEL:
-        return EquipmentMapper1_12.map(quality, Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.GOLDEN_SHOVEL, Items.DIAMOND_SHOVEL);
-    }
-    throw new CouldNotMapItemException(tool);
+    return switch (toolType) {
+      case AXE -> EquipmentMapper1_12.map(quality, Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.GOLDEN_AXE, Items.DIAMOND_AXE);
+      case FISHING_ROD -> Items.FISHING_ROD;
+      case FLINT_AND_STEEL -> Items.FLINT_AND_STEEL;
+      case HOE -> EquipmentMapper1_12.map(quality, Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.GOLDEN_HOE, Items.DIAMOND_HOE);
+      case PICKAXE -> EquipmentMapper1_12.map(quality, Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE, Items.DIAMOND_PICKAXE);
+      case SHEARS -> Items.SHEARS;
+      case SHOVEL -> EquipmentMapper1_12.map(quality, Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.GOLDEN_SHOVEL, Items.DIAMOND_SHOVEL);
+      default -> throw new CouldNotMapItemException(tool);
+    };
   }
 
 }

@@ -38,6 +38,7 @@ minecraft-roguelike.iml
 # Agent / AI tooling (local only — do not sync to GitHub)
 .agents/
 .cursor/
+.claude/
 /.plans/
 CLAUDE.md
 AGENTS.md

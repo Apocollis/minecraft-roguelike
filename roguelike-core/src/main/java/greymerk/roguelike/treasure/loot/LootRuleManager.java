@@ -30,7 +30,7 @@ public class LootRuleManager {
   private List<LootRule> filterNonEmptyLootRules(List<LootRule> rules) {
     Predicate<LootRule> isEmpty = LootRule::isEmpty;
     Predicate<LootRule> isNotEmpty = isEmpty.negate();
-    return rules.stream().filter(isNotEmpty).collect(Collectors.toList());
+    return rules.stream().filter(isNotEmpty).toList();
   }
 
   public void process(TreasureManager treasure) {

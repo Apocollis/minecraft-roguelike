@@ -36,7 +36,7 @@ public class BlockLayers implements BlockBrush {
 
   @Override
   public BlockLayers copy() {
-    return new BlockLayers(blocks.stream().map(BlockBrush::copy).collect(Collectors.toList()));
+    return new BlockLayers(blocks.stream().map(BlockBrush::copy).toList());
   }
 
 }

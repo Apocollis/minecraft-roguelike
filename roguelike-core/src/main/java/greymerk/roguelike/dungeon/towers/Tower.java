@@ -31,6 +31,10 @@ public abstract class Tower {
 
   public abstract void generate(Coord origin);
 
+  public java.util.List<Runnable> steps(Coord origin) {
+    return java.util.List.of(() -> generate(origin));
+  }
+
   protected BlockBrush getPrimaryWall() {
     return theme.getPrimary().getWall();
   }

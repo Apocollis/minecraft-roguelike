@@ -146,7 +146,7 @@ public class ConfigurationMap {
   }
 
   public List<Configuration> asList() {
-    return configurationsByName.values().stream().sorted(Comparator.comparing(Configuration::getKey)).collect(Collectors.toList());
+    return configurationsByName.values().stream().sorted(Comparator.comparing(Configuration::getKey)).toList();
   }
 
 }

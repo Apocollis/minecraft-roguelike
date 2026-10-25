@@ -123,13 +123,13 @@ public enum RoomType {
   public static List<RoomType> getSecrets() {
     return Arrays.stream(values())
         .filter(RoomType::isSecret)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   public static List<RoomType> getIntersections() {
     return Arrays.stream(values())
         .filter(RoomType::isIntersection)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   public static RoomType getRandomSecret(Random random) {

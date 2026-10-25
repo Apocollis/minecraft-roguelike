@@ -153,7 +153,7 @@ public final class BottomLevelSupports {
           placedPosts.add(column.getUnderFloor());
           parts = support.columnParts(column).stream()
               .map(part -> DungeonStep.of("foundation column at " + column.getUnderFloor(), part))
-              .collect(Collectors.toList());
+              .toList();
         }
 
         @Override

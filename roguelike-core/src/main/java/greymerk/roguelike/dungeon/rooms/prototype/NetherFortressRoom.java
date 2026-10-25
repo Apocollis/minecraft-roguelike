@@ -112,7 +112,7 @@ public class NetherFortressRoom extends BaseRoom {
       return Crop.NETHER_WART.getBrush();
     } else {
       Set<Crop> eligibleCrops = Sets.newHashSet(Crop.CARROTS, Crop.POTATOES, Crop.WHEAT);
-      return new BlockJumble(eligibleCrops.stream().map(Crop::getBrush).collect(Collectors.toList()));
+      return new BlockJumble(eligibleCrops.stream().<BlockBrush>map(Crop::getBrush).toList());
     }
   }
 

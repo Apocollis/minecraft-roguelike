@@ -297,7 +297,7 @@ public class Dungeon {
     // Dynamic level calculation based on TOPLEVEL and VERTICAL_SPACING
     // Level 0 starts at TOPLEVEL (50), each subsequent level is 10 blocks lower
     int level = (TOPLEVEL - y) / VERTICAL_SPACING;
-    return Math.max(0, Math.min(level, NUM_LAYERS - 1));
+    return Math.clamp(level, 0, NUM_LAYERS - 1);
   }
 
   public void timedGenerate(DungeonSettings dungeonSettings, Coord coord) {
@@ -342,9 +342,10 @@ public class Dungeon {
 
   /**
    * Chunks the build needs. Inner: chunks touched by a layout box, plus the tower area around the
-   * origin; this is the write set. The footprint adds a one-chunk margin so every inner chunk (and
-   * every chunk whose populate reaches one) can be populated. Foundation columns stay inside the
-   * bottom level's footprint. Do not widen inner to the margin: the +X/+Z rim could never populate.
+   * origin; this is the write set. The footprint adds a one-chunk margin and populates the whole
+   * footprint (loading each chunk's +X/+Z/+XZ neighbours as the vanilla precondition, and also
+   * populating any neighbor just outside the footprint that is already loaded unpopulated).
+   * Foundation columns stay inside the bottom level's footprint.
    */
   ChunkFootprint getFootprint() {
     Set<Long> all = new LinkedHashSet<>();
@@ -585,10 +586,14 @@ public class Dungeon {
   }
 
   public void generateTower(WorldEditor editor, DungeonSettings settings) {
+    towerSteps(editor, settings).forEach(Runnable::run);
+  }
+
+  public List<Runnable> towerSteps(WorldEditor editor, DungeonSettings settings) {
     TowerType tower = settings.getTower().getType();
     Theme theme = settings.getTower().getTheme();
     Coord at = getPosition();
-    tower.instantiate(editor, theme).generate(at);
+    return tower.instantiate(editor, theme).steps(at);
   }
 
   public void applyFilters(WorldEditor editor) {

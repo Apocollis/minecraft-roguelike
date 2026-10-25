@@ -19,21 +19,15 @@ public class SaplingMapper1_12 extends BaseItemMapper1_12<Sapling> {
   }
 
   private BlockItem mapToBlock(Sapling item) throws CouldNotMapItemException {
-    switch (item.getWood()) {
-      case OAK:
-        return BlockType.OAK_SAPLING.asItem();
-      case SPRUCE:
-        return BlockType.SPRUCE_SAPLING.asItem();
-      case BIRCH:
-        return BlockType.BIRCH_SAPLING.asItem();
-      case JUNGLE:
-        return BlockType.JUNGLE_SAPLING.asItem();
-      case ACACIA:
-        return BlockType.ACACIA_SAPLING.asItem();
-      case DARK_OAK:
-        return BlockType.DARK_OAK_SAPLING.asItem();
-    }
-    throw new CouldNotMapItemException(item);
+    return switch (item.getWood()) {
+      case OAK -> BlockType.OAK_SAPLING.asItem();
+      case SPRUCE -> BlockType.SPRUCE_SAPLING.asItem();
+      case BIRCH -> BlockType.BIRCH_SAPLING.asItem();
+      case JUNGLE -> BlockType.JUNGLE_SAPLING.asItem();
+      case ACACIA -> BlockType.ACACIA_SAPLING.asItem();
+      case DARK_OAK -> BlockType.DARK_OAK_SAPLING.asItem();
+      default -> throw new CouldNotMapItemException(item);
+    };
   }
 
 }

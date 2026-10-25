@@ -55,7 +55,7 @@ public class LootRulesParser {
 
     return levels.stream()
         .map(level -> newLootRule(items, amount, level, each, chestType))
-        .collect(Collectors.toList());
+        .toList();
   }
 
   private LootRule newLootRule(WeightedRandomizer<RldItemStack> items, int amount, int level, boolean isEach, Optional<ChestType> chestType) {

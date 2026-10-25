@@ -20,9 +20,11 @@ import static greymerk.roguelike.dungeon.Dungeon.MOD_ID;
  * A full-TPS tick that is not behind may run several of those steps while the slice still shrinks.
  * Every other budget, including an unlimited one, runs one heavy step per {@link #tick} call.
  *
- * <p>Loads and populates interleave. A populate-set chunk is populated once its +X, +Z and +XZ
- * neighbours are loaded. The +X/+Z rim is load-only. Suppressed populates outside the populate
- * set run after the footprint's own loads and populates are finished, one chunk each.
+ * <p>Loads and populates interleave. Every footprint chunk (and any chunk within one chunk of the
+ * footprint that is already {@link ChunkLoadState#LOADED_UNPOPULATED}) is populated once its +X,
+ * +Z and +XZ neighbours are loaded. Each ready chunk is attempted at most once per tick so a
+ * deferred populate cannot spin the server. Suppressed populates outside the populate set run
+ * after the footprint's own loads and populates are finished, one chunk each.
  *
  * <p>Every state check is a side-effect-free lookup ({@link ChunkReservation#stateOf}); a check that
  * cancelled pending unloads would keep polled chunks loaded forever.
@@ -41,12 +43,18 @@ public final class ChunkPreparePolicy {
   private final int populateWaitTicks;
   private final Supplier<Coord> nearestPlayer;
 
-  private final Set<Long> pendingLoad;
+  private final Set<Long> footprintRing;
+  private final Set<Long> trackedChunks = new LinkedHashSet<>();
+  private final Set<Long> loadedByUs = new LinkedHashSet<>();
+  private final Set<Long> pendingLoad = new LinkedHashSet<>();
   private final Set<Long> pendingPopulate = new LinkedHashSet<>();
+  private final Set<Long> deferredPopulate = new LinkedHashSet<>();
   private final Set<Long> pendingOthers = new LinkedHashSet<>();
+  private final Set<Long> attemptedThisTick = new LinkedHashSet<>();
   private final List<Long> unpopulatedAtTimeout = new ArrayList<>();
 
   private Pass pass = Pass.LOAD;
+  private boolean neighborsDiscovered;
   private int ticks;
   private int populateTicks;
   private int heavySteps;
@@ -66,7 +74,70 @@ public final class ChunkPreparePolicy {
     this.footprint = footprint;
     this.populateWaitTicks = populateWaitTicks;
     this.nearestPlayer = nearestPlayer == null ? () -> new Coord(0, 0, 0) : nearestPlayer;
-    this.pendingLoad = new LinkedHashSet<>(footprint.getAll());
+    this.footprintRing = buildOneChunkRing(footprint.getAll());
+    for (long chunk : footprint.getAll()) {
+      trackForLoad(chunk);
+    }
+    for (long chunk : footprint.getPopulateSet()) {
+      ensurePopulateNeighboursLoaded(chunk);
+    }
+  }
+
+  private static Set<Long> buildOneChunkRing(List<Long> all) {
+    Set<Long> allSet = new LinkedHashSet<>(all);
+    Set<Long> ring = new LinkedHashSet<>();
+    for (long chunk : all) {
+      int cx = ChunkArea.chunkX(chunk);
+      int cz = ChunkArea.chunkZ(chunk);
+      for (int dx = -1; dx <= 1; dx++) {
+        for (int dz = -1; dz <= 1; dz++) {
+          if (dx == 0 && dz == 0) {
+            continue;
+          }
+          long n = ChunkArea.pack(cx + dx, cz + dz);
+          if (!allSet.contains(n)) {
+            ring.add(n);
+          }
+        }
+      }
+    }
+    return ring;
+  }
+
+  private void trackForLoad(long chunk) {
+    if (trackedChunks.add(chunk)) {
+      pendingLoad.add(chunk);
+    }
+  }
+
+  private void ensurePopulateNeighboursLoaded(long chunk) {
+    int x = ChunkArea.chunkX(chunk);
+    int z = ChunkArea.chunkZ(chunk);
+    trackForLoad(ChunkArea.pack(x + 1, z));
+    trackForLoad(ChunkArea.pack(x, z + 1));
+    trackForLoad(ChunkArea.pack(x + 1, z + 1));
+  }
+
+  private void discoverLoadedUnpopulatedNeighbors() {
+    if (neighborsDiscovered) {
+      return;
+    }
+    neighborsDiscovered = true;
+    for (long n : footprintRing) {
+      if (loadedByUs.contains(n) || unpopulatedAtTimeout.contains(n) || pendingPopulate.contains(n)) {
+        continue;
+      }
+      int nx = ChunkArea.chunkX(n);
+      int nz = ChunkArea.chunkZ(n);
+      if (reservation.stateOf(nx, nz) == ChunkLoadState.LOADED_UNPOPULATED) {
+        reservation.hold(nx, nz);
+        trackedChunks.add(n);
+        pendingLoad.remove(n);
+        pendingOthers.remove(n);
+        pendingPopulate.add(n);
+        ensurePopulateNeighboursLoaded(n);
+      }
+    }
   }
 
   /**
@@ -75,6 +146,8 @@ public final class ChunkPreparePolicy {
    */
   public boolean tick(TickBudget budget) {
     ticks++;
+    attemptedThisTick.clear();
+    discoverLoadedUnpopulatedNeighbors();
     refreshPass();
     if (ticks % PROGRESS_LOG_TICKS == 0) {
       logger.info("Preparing footprint: pass {}, {} to load, {} to populate, {} others, {} heavy steps ({} forced).",
@@ -84,27 +157,42 @@ public final class ChunkPreparePolicy {
     boolean countedPopulateTick = false;
     while (true) {
       holdLoaded();
-      pendingPopulate.removeIf(chunk -> stateOf(chunk) == ChunkLoadState.LOADED_POPULATED);
+      pendingPopulate.removeIf(chunk -> {
+        if (stateOf(chunk) == ChunkLoadState.LOADED_POPULATED) {
+          deferredPopulate.remove(chunk);
+          return true;
+        }
+        return false;
+      });
       if (pendingLoad.isEmpty() && pendingPopulate.isEmpty()) {
         sweepOthers();
         if (pendingOthers.isEmpty()) {
           pass = Pass.DONE;
           return true;
         }
-        if (!runHeavy(budget, () -> populateOther(pickNearest(pendingOthers, focus), budget))) {
+        Long other = nearestReadyOther(focus);
+        if (other == null) {
+          pass = Pass.OTHERS;
+          return false;
+        }
+        long chunk = other;
+        if (!runHeavy(budget, () -> populateOther(chunk, budget))) {
           pass = Pass.OTHERS;
           return false;
         }
       } else if (pendingLoad.isEmpty()) {
         pass = Pass.POPULATE;
-        if (!countedPopulateTick) {
-          countedPopulateTick = true;
-          if (populateTicks++ >= populateWaitTicks) {
-            giveUpPopulate();
-            continue;
+        Long ready = nearestReady(focus, false);
+        if (ready == null) {
+          if (!countedPopulateTick) {
+            countedPopulateTick = true;
+            if (populateTicks++ >= populateWaitTicks) {
+              giveUpPopulate();
+              continue;
+            }
           }
+          ready = nearestReady(focus, true);
         }
-        Long ready = nearestReady(focus);
         if (ready == null) {
           return false;
         }
@@ -116,6 +204,14 @@ public final class ChunkPreparePolicy {
         refreshPass();
         return false;
       }
+      holdLoaded();
+      pendingPopulate.removeIf(chunk -> {
+        if (stateOf(chunk) == ChunkLoadState.LOADED_POPULATED) {
+          deferredPopulate.remove(chunk);
+          return true;
+        }
+        return false;
+      });
       if (pendingLoad.isEmpty() && pendingPopulate.isEmpty() && pendingOthers.isEmpty()) {
         pass = Pass.DONE;
         return true;
@@ -155,12 +251,12 @@ public final class ChunkPreparePolicy {
 
   private void onePrepare(Coord focus, TickBudget budget) {
     Long load = pendingLoad.isEmpty() ? null : pickNearest(pendingLoad, focus);
-    Long populate = nearestReady(focus);
+    Long populate = nearestReady(focus, false);
     boolean choosePopulate = populate != null
         && (load == null || distanceSq(populate, focus) <= distanceSq(load, focus));
     if (choosePopulate) {
       populatePending(populate, budget);
-    } else {
+    } else if (load != null) {
       loadOne(load, budget);
     }
   }
@@ -173,6 +269,7 @@ public final class ChunkPreparePolicy {
     if (before.isLoaded()) {
       reservation.hold(x, z);
     } else {
+      loadedByUs.add(chunk);
       reservation.loadSuppressed(x, z);
     }
     recordHeavy(budget, chunk, before, System.nanoTime() - start);
@@ -182,6 +279,7 @@ public final class ChunkPreparePolicy {
   }
 
   private void holdLoaded() {
+    List<Long> newlyLoaded = null;
     Iterator<Long> it = pendingLoad.iterator();
     while (it.hasNext()) {
       long chunk = it.next();
@@ -190,28 +288,41 @@ public final class ChunkPreparePolicy {
       if (reservation.isLoaded(x, z)) {
         reservation.hold(x, z);
         it.remove();
+        if (newlyLoaded == null) {
+          newlyLoaded = new ArrayList<>();
+        }
+        newlyLoaded.add(chunk);
+      }
+    }
+    if (newlyLoaded != null) {
+      for (long chunk : newlyLoaded) {
+        int x = ChunkArea.chunkX(chunk);
+        int z = ChunkArea.chunkZ(chunk);
         afterLoaded(chunk, reservation.stateOf(x, z));
       }
     }
   }
 
   private void afterLoaded(long chunk, ChunkLoadState state) {
-    if (footprint.mustPopulate(chunk) && state != ChunkLoadState.LOADED_POPULATED) {
+    if (state != ChunkLoadState.LOADED_POPULATED
+        && (footprint.mustPopulate(chunk)
+            || (!loadedByUs.contains(chunk) && footprintRing.contains(chunk) && state == ChunkLoadState.LOADED_UNPOPULATED))) {
       pendingPopulate.add(chunk);
+      ensurePopulateNeighboursLoaded(chunk);
     }
   }
 
   private void collectSuppressed() {
     for (long chunk : reservation.drainSuppressed()) {
       suppressedCount++;
-      if (!footprint.mustPopulate(chunk)) {
+      if (!footprint.mustPopulate(chunk) && !pendingPopulate.contains(chunk)) {
         pendingOthers.add(chunk);
       }
     }
   }
 
   private void populatePending(long chunk, TickBudget budget) {
-    if (!hasPopulateNeighbours(chunk)) {
+    if (!hasPopulateNeighbours(chunk) || !attemptedThisTick.add(chunk)) {
       return;
     }
     int x = ChunkArea.chunkX(chunk);
@@ -223,6 +334,9 @@ public final class ChunkPreparePolicy {
     pendingPopulate.remove(chunk);
     if (stateOf(chunk) != ChunkLoadState.LOADED_POPULATED) {
       pendingPopulate.add(chunk);
+      deferredPopulate.add(chunk);
+    } else {
+      deferredPopulate.remove(chunk);
     }
   }
 
@@ -231,13 +345,19 @@ public final class ChunkPreparePolicy {
     logger.warn("Footprint chunks still unpopulated after {} ticks; building anyway (a later populate may overwrite dungeon blocks there): {}",
         populateWaitTicks, describe(pendingPopulate));
     pendingPopulate.clear();
+    deferredPopulate.clear();
   }
 
   private void sweepOthers() {
-    pendingOthers.removeIf(chunk -> stateOf(chunk) != ChunkLoadState.LOADED_UNPOPULATED || !hasPopulateNeighbours(chunk));
+    pendingOthers.removeIf(chunk -> stateOf(chunk) != ChunkLoadState.LOADED_UNPOPULATED
+        || !hasPopulateNeighbours(chunk)
+        || pendingPopulate.contains(chunk));
   }
 
   private void populateOther(long chunk, TickBudget budget) {
+    if (!attemptedThisTick.add(chunk)) {
+      return;
+    }
     pendingOthers.remove(chunk);
     ChunkLoadState before = stateOf(chunk);
     long start = System.nanoTime();
@@ -246,11 +366,30 @@ public final class ChunkPreparePolicy {
     recordHeavy(budget, chunk, before, System.nanoTime() - start);
   }
 
-  private Long nearestReady(Coord focus) {
+  private Long nearestReady(Coord focus, boolean includeDeferred) {
     Long best = null;
     long bestDistance = Long.MAX_VALUE;
     for (long chunk : pendingPopulate) {
-      if (!hasPopulateNeighbours(chunk)) {
+      if (attemptedThisTick.contains(chunk) || !hasPopulateNeighbours(chunk)) {
+        continue;
+      }
+      if (!includeDeferred && deferredPopulate.contains(chunk)) {
+        continue;
+      }
+      long distance = distanceSq(chunk, focus);
+      if (best == null || distance < bestDistance) {
+        best = chunk;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  private Long nearestReadyOther(Coord focus) {
+    Long best = null;
+    long bestDistance = Long.MAX_VALUE;
+    for (long chunk : pendingOthers) {
+      if (attemptedThisTick.contains(chunk) || !hasPopulateNeighbours(chunk)) {
         continue;
       }
       long distance = distanceSq(chunk, focus);
@@ -314,8 +453,8 @@ public final class ChunkPreparePolicy {
       forcedHeavySteps++;
     }
     longestHeavyNanos = Math.max(longestHeavyNanos, nanos);
-    // A clock that does not move still has to shrink the slice, or a full-TPS tick would spin.
-    budget.spend(Math.max(1L, nanos));
+    // Backstop spend so a clock that does not move still shrinks the slice.
+    budget.spend(Math.max(10_000L, nanos));
     if (nanos > SLOW_STEP_NANOS) {
       logger.info("Slow prepare step {}ms: pass {}, chunk ({}, {}), state before {}, one chunk.",
           nanos / NANOS_PER_MS, pass, ChunkArea.chunkX(chunk), ChunkArea.chunkZ(chunk), before);

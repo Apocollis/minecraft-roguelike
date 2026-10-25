@@ -3,7 +3,7 @@ package com.github.fnar.minecraft.tag;
 import lombok.ToString;
 
 @ToString
-public class StringTag implements Tag {
+public final class StringTag implements Tag {
 
   private final String value;
 

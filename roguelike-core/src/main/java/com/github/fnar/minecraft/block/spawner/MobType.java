@@ -98,7 +98,7 @@ public enum MobType {
     return new Spawner(Arrays.stream(mobTypes)
         .map(MobType::getName)
         .map(SpawnPotential::new)
-        .collect(Collectors.toList())
+        .toList()
     );
   }
 

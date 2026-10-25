@@ -10,7 +10,7 @@ import lombok.ToString;
 import static com.github.fnar.minecraft.tag.TagType.LIST;
 
 @ToString
-public class ListTag implements Tag {
+public final class ListTag implements Tag {
 
   private final List<Tag> tags = Lists.newLinkedList();
 

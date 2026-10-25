@@ -23,25 +23,17 @@ public class SeedMapper1_12 extends BaseItemMapper1_12<Seed> {
   }
 
   private Item mapToItem(Seed item) throws CouldNotMapItemException {
-    switch (item.getCrop()) {
-      case BEETROOTS:
-        return Items.BEETROOT;
-      case CARROTS:
-        return Items.CARROT;
-      case COCOA:
-        return asItem(Crop.COCOA.getBrush());
-      case MELON:
-        return Items.MELON;
-      case NETHER_WART:
-        return Items.NETHER_WART;
-      case POTATOES:
-        return Items.POTATO;
-      case PUMPKIN:
-        return Items.PUMPKIN_SEEDS;
-      case WHEAT:
-        return Items.WHEAT;
-    }
-    throw new CouldNotMapItemException(item);
+    return switch (item.getCrop()) {
+      case BEETROOTS -> Items.BEETROOT;
+      case CARROTS -> Items.CARROT;
+      case COCOA -> asItem(Crop.COCOA.getBrush());
+      case MELON -> Items.MELON;
+      case NETHER_WART -> Items.NETHER_WART;
+      case POTATOES -> Items.POTATO;
+      case PUMPKIN -> Items.PUMPKIN_SEEDS;
+      case WHEAT -> Items.WHEAT;
+      default -> throw new CouldNotMapItemException(item);
+    };
   }
 
   private Item asItem(SingleBlockBrush brush) throws CouldNotMapItemException {

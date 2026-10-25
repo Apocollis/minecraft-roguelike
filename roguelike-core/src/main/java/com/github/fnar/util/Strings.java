@@ -16,7 +16,7 @@ public class Strings {
   }
 
   public static List<String> asStrings(Collection<Object> stringables) {
-    return stringables.stream().map(Object::toString).collect(Collectors.toList());
+    return stringables.stream().map(Object::toString).toList();
   }
 
   public static boolean startWith(String original, String region) {

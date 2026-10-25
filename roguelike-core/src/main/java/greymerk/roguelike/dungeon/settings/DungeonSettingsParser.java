@@ -33,7 +33,7 @@ import greymerk.roguelike.worldgen.filter.Filter;
 
 public class DungeonSettingsParser {
 
-  public static final List<Integer> ALL_LEVELS = Collections.unmodifiableList(Lists.newArrayList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9));
+  public static final List<Integer> ALL_LEVELS = List.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
 
   private final ModLoader modLoader;
 

@@ -42,7 +42,7 @@ public class BlockStripes implements BlockBrush {
 
   @Override
   public BlockStripes copy() {
-    return new BlockStripes(blocks.stream().map(BlockBrush::copy).collect(Collectors.toList()));
+    return new BlockStripes(blocks.stream().map(BlockBrush::copy).toList());
   }
 
 }

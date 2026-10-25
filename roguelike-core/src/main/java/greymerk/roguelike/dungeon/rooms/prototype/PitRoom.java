@@ -55,7 +55,7 @@ public class PitRoom extends BaseRoom {
    */
   static int chooseLayersDepth(Random random, int dungeonLevelCount, int level) {
     int levelsBelow = (dungeonLevelCount - 1) - Math.max(0, level);
-    int maxLayers = Math.max(1, Math.min(Dungeon.NUM_LAYERS - 1, levelsBelow));
+    int maxLayers = Math.clamp(levelsBelow, 1, Dungeon.NUM_LAYERS - 1);
     return random.nextInt(maxLayers) + 1;
   }
 

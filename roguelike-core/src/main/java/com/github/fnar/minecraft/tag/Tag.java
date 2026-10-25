@@ -1,6 +1,6 @@
 package com.github.fnar.minecraft.tag;
 
-public interface Tag {
+public sealed interface Tag permits IntTag, StringTag, CompoundTag, ListTag {
 
   TagType getType();
 

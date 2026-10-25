@@ -171,6 +171,6 @@ public enum Segment {
     return Arrays.stream(values())
         .map(Segment::name)
         .map(String::toLowerCase)
-        .collect(Collectors.toList());
+        .toList();
   }
 }

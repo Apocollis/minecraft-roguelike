@@ -189,7 +189,7 @@ public class DungeonSettingsTest {
     verify(mockTreasureChest, times(items.length)).setRandomEmptySlot(itemStackCaptor.capture());
     List<RldItem> capturedItems = itemStackCaptor.getAllValues().stream()
         .map(RldItemStack::getItem)
-        .collect(Collectors.toList());
+        .toList();
     assertThat(capturedItems.size()).isEqualTo(items.length);
     assertThat(capturedItems).containsExactlyInAnyOrder(items);
   }

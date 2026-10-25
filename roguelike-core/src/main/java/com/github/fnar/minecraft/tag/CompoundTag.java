@@ -8,7 +8,7 @@ import java.util.Set;
 import lombok.ToString;
 
 @ToString
-public class CompoundTag implements Tag {
+public final class CompoundTag implements Tag {
 
   private final Map<String, Tag> tagMap = Maps.newHashMap();
 

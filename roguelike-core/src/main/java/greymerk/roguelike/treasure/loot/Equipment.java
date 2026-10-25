@@ -38,7 +38,7 @@ public enum Equipment {
   }
 
   public static Quality rollQuality(Random rand, int level) {
-    int clampedLevel = Math.max(0, Math.min(level, 9));
+    int clampedLevel = Math.clamp(level, 0, 9);
     IWeighted<Quality> qualityOdds = equipmentQuality.get(clampedLevel);
     if (qualityOdds == null) {
       qualityOdds = equipmentQuality.get(4);

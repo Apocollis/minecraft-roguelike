@@ -33,7 +33,7 @@ public enum Direction {
     return CARDINAL.get(random.nextInt(CARDINAL.size()));
   }
 
-  public static List<Direction> CARDINAL = Collections.unmodifiableList(Lists.newArrayList(NORTH, EAST, SOUTH, WEST));
+  public static final List<Direction> CARDINAL = List.of(NORTH, EAST, SOUTH, WEST);
 
   public static Set<Direction> cardinals() {
     return Sets.newHashSet(CARDINAL);
@@ -52,51 +52,34 @@ public enum Direction {
   }
 
   public Direction reverse() {
-    switch (this) {
-      case NORTH:
-        return SOUTH;
-      case EAST:
-        return WEST;
-      case WEST:
-        return EAST;
-      case SOUTH:
-        return NORTH;
-      case UP:
-        return DOWN;
-      default:
-      case DOWN:
-        return UP;
-    }
+    return switch (this) {
+      case NORTH -> SOUTH;
+      case EAST -> WEST;
+      case WEST -> EAST;
+      case SOUTH -> NORTH;
+      case UP -> DOWN;
+      case DOWN -> UP;
+    };
   }
 
   public Direction antiClockwise() {
-    switch (this) {
-      case NORTH:
-        return WEST;
-      case EAST:
-        return NORTH;
-      case SOUTH:
-        return EAST;
-      case WEST:
-        return SOUTH;
-      default:
-        return this;
-    }
+    return switch (this) {
+      case NORTH -> WEST;
+      case EAST -> NORTH;
+      case SOUTH -> EAST;
+      case WEST -> SOUTH;
+      default -> this;
+    };
   }
 
   public Direction clockwise() {
-    switch (this) {
-      case NORTH:
-        return EAST;
-      case EAST:
-        return SOUTH;
-      case SOUTH:
-        return WEST;
-      case WEST:
-        return NORTH;
-      default:
-        return this;
-    }
+    return switch (this) {
+      case NORTH -> EAST;
+      case EAST -> SOUTH;
+      case SOUTH -> WEST;
+      case WEST -> NORTH;
+      default -> this;
+    };
   }
 
   public Direction back() {

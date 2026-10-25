@@ -32,12 +32,7 @@ public class FireworkMapper1_12 extends BaseItemMapper1_12<Firework> {
   }
 
   private static int[] mapColors(List<Color> colors) {
-    List<Integer> colorsAsInt = colors.stream().map(Color::asInt).collect(Collectors.toList());
-    int[] colorArr = new int[colorsAsInt.size()];
-    for (int i = 0; i < colorsAsInt.size(); i++) {
-      colorArr[i] = colorsAsInt.get(i);
-    }
-    return colorArr;
+    return colors.stream().mapToInt(Color::asInt).toArray();
   }
 
   @Override

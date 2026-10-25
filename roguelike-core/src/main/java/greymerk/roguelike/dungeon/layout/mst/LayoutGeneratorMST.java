@@ -59,7 +59,7 @@ public class LayoutGeneratorMST implements LayoutGenerator {
         .map(tunnel -> tunnel.getEntrance(vertex))
         .filter(Optional::isPresent)
         .map(Optional::get)
-        .collect(Collectors.toList());
+        .toList();
   }
 
   private void addTunnels(List<Edge<Coord>> edges, List<Coord> vertices) {

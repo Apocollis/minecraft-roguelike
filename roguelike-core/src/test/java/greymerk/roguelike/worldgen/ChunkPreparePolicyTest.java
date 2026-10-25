@@ -106,7 +106,7 @@ public class ChunkPreparePolicyTest {
   }
 
   @Test
-  public void finishesWithoutWaitingForTheRim() {
+  public void populatesEveryFootprintChunkIncludingTheRim() {
     FakeReservation world = new FakeReservation();
     ChunkFootprint footprint = footprint();
     ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint, 600);
@@ -115,12 +115,16 @@ public class ChunkPreparePolicyTest {
 
     assertThat(ticks).isPositive();
     assertThat(world.held).containsAll(footprint.getAll());
-    for (long chunk : footprint.getPopulateSet()) {
+    for (long chunk : footprint.getAll()) {
       assertThat(world.stateOf(ChunkArea.chunkX(chunk), ChunkArea.chunkZ(chunk))).isEqualTo(ChunkLoadState.LOADED_POPULATED);
     }
-    // The +X/+Z rim stays unpopulated, and that does not block the stage.
-    assertThat(world.stateOf(1, 0)).isEqualTo(ChunkLoadState.LOADED_UNPOPULATED);
-    assertThat(world.stateOf(0, 1)).isEqualTo(ChunkLoadState.LOADED_UNPOPULATED);
+    // The +X/+Z rim is also populated, and its +X/+Z/+XZ precondition neighbours were loaded and held.
+    assertThat(world.stateOf(1, 0)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+    assertThat(world.stateOf(0, 1)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+    assertThat(world.stateOf(1, 1)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+    assertThat(world.isLoaded(2, 0)).isTrue();
+    assertThat(world.isLoaded(0, 2)).isTrue();
+    assertThat(world.isLoaded(2, 2)).isTrue();
   }
 
   @Test
@@ -158,8 +162,7 @@ public class ChunkPreparePolicyTest {
       }
     }
     assertThat(firstPopulate).isLessThan(lastLoad);
-    assertThat(world.calls).doesNotContain("populate 1,0", "populate 0,1", "populate 1,1", "populate 1,-1", "populate -1,1");
-    assertThat(world.calls.stream().filter(c -> c.startsWith("load")).count()).isEqualTo(footprint.getAll().size());
+    assertThat(world.calls).contains("populate 1,0", "populate 0,1", "populate 1,1", "populate 1,-1", "populate -1,1");
   }
 
   @Test
@@ -200,7 +203,7 @@ public class ChunkPreparePolicyTest {
     TickBudget wide = greymerk.roguelike.dungeon.TickBudgetsForTest.fullTpsSlice(40_000_000L);
     assertThat(policy.tick(wide)).isTrue();
     assertThat(world.heavyCalls()).isGreaterThan(1);
-    assertThat(world.stateOf(1, 0)).isEqualTo(ChunkLoadState.LOADED_UNPOPULATED);
+    assertThat(world.stateOf(1, 0)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
 
     FakeReservation stepped = new FakeReservation();
     ChunkPreparePolicy oneByOne = new ChunkPreparePolicy(stepped, footprint(), 600);
@@ -220,8 +223,10 @@ public class ChunkPreparePolicyTest {
   public void alreadyLoadedChunksAreHeldWithoutAHeavyStep() {
     FakeReservation world = new FakeReservation();
     ChunkFootprint footprint = footprint();
-    for (long chunk : footprint.getAll()) {
-      world.states.put(chunk, ChunkLoadState.LOADED_POPULATED);
+    for (int x = -1; x <= 2; x++) {
+      for (int z = -1; z <= 2; z++) {
+        world.states.put(ChunkArea.pack(x, z), ChunkLoadState.LOADED_POPULATED);
+      }
     }
     ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint, 600);
 
@@ -256,20 +261,92 @@ public class ChunkPreparePolicyTest {
   }
 
   @Test
+  public void deferredPopulateIsAttemptedAtMostOncePerTickAndDoesNotSpinOnOverspendSlice() {
+    FakeReservation world = new FakeReservation();
+    ChunkFootprint footprint = footprint();
+    long deferred = ChunkArea.pack(0, 0);
+    world.refusePopulate.add(deferred);
+    ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint, 600);
+
+    // First 42 ms overspend tick: loads everything, attempts deferred chunk (0,0) once, still populates other ready chunks, then returns false.
+    TickBudget overspend1 = greymerk.roguelike.dungeon.TickBudgetsForTest.overspendBehind(42_000_000L, 200_000_000L);
+    assertThat(policy.tick(overspend1)).isFalse();
+    long attemptsTick1 = world.calls.stream().filter("populate 0,0"::equals).count();
+    assertThat(attemptsTick1).isEqualTo(1L);
+    // Next ready chunks in that same tick still ran and became populated.
+    assertThat(world.stateOf(1, 0)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+    assertThat(world.stateOf(-1, -1)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+    assertThat(world.stateOf(0, 0)).isEqualTo(ChunkLoadState.LOADED_UNPOPULATED);
+
+    // Second 42 ms overspend tick while still deferred: attempts (0,0) once more and returns false without spinning.
+    TickBudget overspend2 = greymerk.roguelike.dungeon.TickBudgetsForTest.overspendBehind(42_000_000L, 200_000_000L);
+    assertThat(policy.tick(overspend2)).isFalse();
+    long attemptsTick2 = world.calls.stream().filter("populate 0,0"::equals).count();
+    assertThat(attemptsTick2).isEqualTo(2L);
+
+    // Once unblocked, the next tick finishes it cleanly.
+    world.refusePopulate.remove(deferred);
+    TickBudget overspend3 = greymerk.roguelike.dungeon.TickBudgetsForTest.overspendBehind(42_000_000L, 200_000_000L);
+    assertThat(policy.tick(overspend3)).isTrue();
+    assertThat(world.stateOf(0, 0)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+  }
+
+  @Test
+  public void waitsForAlreadyLoadedUnpopulatedNeighborOutsideFootprint() {
+    FakeReservation world = new FakeReservation();
+    ChunkFootprint footprint = footprint();
+    // Neighbor (-2, 0) is just outside the (-1..1, -1..1) footprint and is already LOADED_UNPOPULATED (e.g. IdlePreload).
+    long neighbor = ChunkArea.pack(-2, 0);
+    world.states.put(neighbor, ChunkLoadState.LOADED_UNPOPULATED);
+    world.refusePopulate.add(neighbor);
+
+    ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint, 600);
+
+    // Run a wide overspend slice: all footprint chunks finish, but tick stays false because (-2, 0) is still LOADED_UNPOPULATED.
+    TickBudget wide = greymerk.roguelike.dungeon.TickBudgetsForTest.overspendBehind(42_000_000L, 200_000_000L);
+    assertThat(policy.tick(wide)).isFalse();
+    assertThat(world.held).contains(neighbor);
+    for (long chunk : footprint.getAll()) {
+      assertThat(world.stateOf(ChunkArea.chunkX(chunk), ChunkArea.chunkZ(chunk))).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+    }
+    assertThat(world.stateOf(-2, 0)).isEqualTo(ChunkLoadState.LOADED_UNPOPULATED);
+
+    // Allow (-2, 0) to populate: the next tick completes prepare.
+    world.refusePopulate.remove(neighbor);
+    assertThat(policy.tick(allowingTick())).isTrue();
+    assertThat(world.stateOf(-2, 0)).isEqualTo(ChunkLoadState.LOADED_POPULATED);
+  }
+
+  @Test
   public void suppressedChunksOutsideThePopulateSetGetOnePopulate() {
     FakeReservation world = new FakeReservation();
     ChunkFootprint footprint = footprint();
-    // An outside chunk at -2,-2 whose populate a footprint load cancelled; its neighbours are loaded.
-    long outside = ChunkArea.pack(-2, -2);
+    // An outside chunk at -3,-3 (beyond the 1-chunk neighbor ring) whose populate a footprint load cancelled; its neighbours are loaded.
+    long outside = ChunkArea.pack(-3, -3);
     world.states.put(outside, ChunkLoadState.LOADED_UNPOPULATED);
-    world.states.put(ChunkArea.pack(-2, -1), ChunkLoadState.LOADED_POPULATED);
-    world.states.put(ChunkArea.pack(-1, -2), ChunkLoadState.LOADED_POPULATED);
+    world.states.put(ChunkArea.pack(-2, -3), ChunkLoadState.LOADED_POPULATED);
+    world.states.put(ChunkArea.pack(-3, -2), ChunkLoadState.LOADED_POPULATED);
+    world.states.put(ChunkArea.pack(-2, -2), ChunkLoadState.LOADED_POPULATED);
     world.suppressedOnNextLoad.add(outside);
     ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint, 600);
 
     runUntilDone(policy, 100);
 
-    assertThat(world.calls).contains("populate -2,-2");
-    assertThat(world.calls.get(world.calls.size() - 1)).isEqualTo("populate -2,-2");
+    assertThat(world.calls).contains("populate -3,-3");
+    assertThat(world.calls.get(world.calls.size() - 1)).isEqualTo("populate -3,-3");
+  }
+
+  @Test
+  public void alreadyLoadedUnpopulatedChunksDoNotTriggerConcurrentModification() {
+    FakeReservation world = new FakeReservation();
+    ChunkFootprint footprint = footprint();
+    for (long chunk : footprint.getAll()) {
+      world.states.put(chunk, ChunkLoadState.LOADED_UNPOPULATED);
+    }
+    ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint, 600);
+
+    int ticks = runUntilDone(policy, 100);
+    assertThat(ticks).isPositive();
+    assertThat(world.held).containsAll(footprint.getAll());
   }
 }

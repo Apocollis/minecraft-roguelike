@@ -18,7 +18,7 @@ public class Firework extends RldBaseItem {
     int numberOfColours = random.nextInt(4) + 1;
     return IntStream.range(0, numberOfColours)
         .mapToObj(i -> randomColor(random))
-        .collect(Collectors.toList());
+        .toList();
   }
 
   private static Color randomColor(Random random) {

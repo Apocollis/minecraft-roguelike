@@ -12,17 +12,11 @@ import java.util.Set;
  *
  * <ul>
  *   <li><b>Inner</b>: chunks the dungeon writes into (layout boxes, tower area).</li>
- *   <li><b>Populate set</b>: inner, plus every other footprint chunk with an inner chunk at its
- *   +X, +Z or +XZ. A chunk's populate decorates the 16x16 area offset +8 blocks, which reaches
- *   those neighbours, so these must be populated before the build or a later populate would put
- *   trees, lakes and ores over dungeon blocks.</li>
- *   <li><b>Load-only</b>: the rest (the +X/+Z rim and outer corners). Loaded and held so the
- *   populate set can populate, but never waited on: the rim's own +X/+Z neighbours are outside the
- *   footprint, so it could never populate.</li>
+ *   <li><b>Populate set</b>: the entire footprint (inner plus the one-chunk margin around it).
+ *   Every chunk in the footprint is populated and held before placement begins so no deferred
+ *   populate on the margin or inner chunks can write trees, lakes, ores, or cascades over
+ *   dungeon blocks.</li>
  * </ul>
- *
- * Every populate-set chunk's +X, +Z and +XZ neighbours are in the footprint, as long as every inner
- * chunk's eight neighbours are (the footprint is inner plus a one-chunk margin).
  */
 public final class ChunkFootprint {
 
@@ -40,15 +34,7 @@ public final class ChunkFootprint {
 
   static Set<Long> populateSet(Set<Long> inner, Set<Long> all) {
     Set<Long> populate = new LinkedHashSet<>(inner);
-    for (long chunk : all) {
-      int x = ChunkArea.chunkX(chunk);
-      int z = ChunkArea.chunkZ(chunk);
-      if (inner.contains(ChunkArea.pack(x + 1, z))
-          || inner.contains(ChunkArea.pack(x, z + 1))
-          || inner.contains(ChunkArea.pack(x + 1, z + 1))) {
-        populate.add(chunk);
-      }
-    }
+    populate.addAll(all);
     return populate;
   }
 

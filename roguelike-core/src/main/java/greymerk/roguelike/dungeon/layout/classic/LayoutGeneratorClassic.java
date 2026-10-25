@@ -52,7 +52,7 @@ public class LayoutGeneratorClassic implements LayoutGenerator {
   }
 
   private List<DungeonTunnel> createTunnels(Node node) {
-    return getEdges(node).stream().map(Edge::asDungeonTunnel).collect(Collectors.toList());
+    return getEdges(node).stream().map(Edge::asDungeonTunnel).toList();
   }
 
   private Set<Node> getNodes() {

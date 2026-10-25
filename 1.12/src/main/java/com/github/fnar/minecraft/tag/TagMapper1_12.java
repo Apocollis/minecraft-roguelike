@@ -9,17 +9,12 @@ import net.minecraft.nbt.NBTTagString;
 public class TagMapper1_12 {
 
   public NBTBase map(Tag tag) {
-    switch (tag.getType()) {
-      default: // this is a dumb default.
-      case INT:
-        return map((IntTag) tag);
-      case STRING:
-        return map((StringTag) tag);
-      case COMPOUND:
-        return map((CompoundTag) tag);
-      case LIST:
-        return map((ListTag) tag);
-    }
+    return switch (tag) {
+      case IntTag intTag -> map(intTag);
+      case StringTag stringTag -> map(stringTag);
+      case CompoundTag compoundTag -> map(compoundTag);
+      case ListTag listTag -> map(listTag);
+    };
   }
 
   public NBTTagString map(StringTag stringTag) {

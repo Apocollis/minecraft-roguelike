@@ -29,7 +29,7 @@ public class DungeonsSmithy extends BaseRoom {
   }
 
   public BaseRoom generate(Coord at, List<Direction> entrances) {
-    generateReversedBecauseEntrancesShouldBeOutwardFromRoomCenter(at, entrances.stream().map(Direction::reverse).collect(Collectors.toList()));
+    generateReversedBecauseEntrancesShouldBeOutwardFromRoomCenter(at, entrances.stream().map(Direction::reverse).toList());
     return this;
   }
 
@@ -61,7 +61,7 @@ public class DungeonsSmithy extends BaseRoom {
   private static List<Direction> longAxisEntrances(Direction entranceDirection, List<Direction> entrances) {
     return entrances.stream()
         .filter(direction -> direction == entranceDirection || direction == entranceDirection.reverse())
-        .collect(Collectors.toList());
+        .toList();
   }
 
   private void sealFeatureSideWalls(Direction entranceDirection, Coord origin) {
