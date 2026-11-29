@@ -171,6 +171,7 @@ public class WorldEditor1_12 implements WorldEditor {
   private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
 
   private String dungeonWaystoneName;
+  private java.util.function.BiPredicate<Coord, Integer> dungeonOccupancy;
 
   public WorldEditor1_12(World world) {
     this.world = world;
@@ -916,6 +917,21 @@ public class WorldEditor1_12 implements WorldEditor {
   }
 
   @Override
+  public void initAstralCollectorCrystal(Coord coord) {
+    if (world == null || world.isRemote || coord == null) {
+      return;
+    }
+    TileEntity tile = getTileEntity(coord);
+    if (tile == null) {
+      logger.warn("No tile entity at {} to initialise as an Astral Sorcery collector crystal", coord);
+      return;
+    }
+    if (com.github.fnar.minecraft.compat.AstralCollectorCrystal1_12.initialize(tile, getRandom())) {
+      syncTile(coord, tile);
+    }
+  }
+
+  @Override
   public void setBotaniaPoolMana(Coord coord, int mana) {
     if (world == null || world.isRemote || coord == null) {
       return;
@@ -931,7 +947,7 @@ public class WorldEditor1_12 implements WorldEditor {
   }
 
   @Override
-  public void setBotaniaSpecialFlower(Coord coord, String subTileName) {
+  public void setBotaniaSpecialFlower(Coord coord, String subTileName, Coord collector) {
     if (world == null || world.isRemote || coord == null || subTileName == null || subTileName.isEmpty()) {
       return;
     }
@@ -945,7 +961,29 @@ public class WorldEditor1_12 implements WorldEditor {
       nbt.setTag("subTileCmp", new NBTTagCompound());
     }
     NBTTagCompound sub = nbt.getCompoundTag("subTileCmp");
-    sub.setInteger("collectorY", -1);
+    if (collector == null) {
+      sub.setInteger("collectorY", -1);
+    } else {
+      sub.setInteger("collectorX", collector.getX());
+      sub.setInteger("collectorY", collector.getY());
+      sub.setInteger("collectorZ", collector.getZ());
+    }
+    tile.readFromNBT(nbt);
+    tile.markDirty();
+  }
+
+  @Override
+  public void setBotaniaSpreaderRotation(Coord coord, float rotationX, float rotationY) {
+    if (world == null || world.isRemote || coord == null) {
+      return;
+    }
+    TileEntity tile = getTileEntity(coord);
+    if (tile == null) {
+      return;
+    }
+    NBTTagCompound nbt = tile.writeToNBT(new NBTTagCompound());
+    nbt.setFloat("rotationX", rotationX);
+    nbt.setFloat("rotationY", rotationY);
     tile.readFromNBT(nbt);
     tile.markDirty();
   }
@@ -1117,6 +1155,17 @@ public class WorldEditor1_12 implements WorldEditor {
   @Override
   public void clearDungeonWaystoneName() {
     dungeonWaystoneName = null;
+  }
+
+  @Override
+  public void setDungeonOccupancy(java.util.function.BiPredicate<Coord, Integer> occupiedAbove) {
+    this.dungeonOccupancy = occupiedAbove;
+  }
+
+  @Override
+  public boolean isOccupiedByDungeonAbove(Coord coord, int level) {
+    java.util.function.BiPredicate<Coord, Integer> occupancy = dungeonOccupancy;
+    return occupancy != null && occupancy.test(coord, level);
   }
 
   private String chooseWaystoneName(Coord at) {

@@ -117,6 +117,7 @@ public class DungeonBuildJob {
       return;
     }
     editor.clearDungeonWaystoneName();
+    editor.setDungeonOccupancy(null);
     editor.clearPendingLight();
     releaseChunks();
     finished = true;
@@ -412,6 +413,7 @@ public class DungeonBuildJob {
       dungeon.registerStructureBoxes();
     } finally {
       editor.clearDungeonWaystoneName();
+      editor.setDungeonOccupancy(null);
       draining = true;
       resetStageTiming();
     }

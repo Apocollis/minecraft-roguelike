@@ -20,5 +20,7 @@ public class DimensionPortalKindTest {
         .isEqualTo("twilight_forest_portal");
     assertThat(DimensionPortalKind.from(RoomType.BENEATH_PORTAL).getRandomPortalsGroupId())
         .isEqualTo("beneath_portal");
+    assertThat(DimensionPortalKind.from(RoomType.AURORIAN_PORTAL).getRandomPortalsGroupId())
+        .isEqualTo("aurorian_portal");
   }
 }

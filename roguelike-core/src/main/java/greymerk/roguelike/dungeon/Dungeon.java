@@ -46,6 +46,8 @@ public class Dungeon {
 
   public static final int NUM_LAYERS = 10;
   public static final int VERTICAL_SPACING = 10;
+  /** Horizontal radius around the origin kept free for the entrance tower; an estimate, not read from the tower type. */
+  public static final int TOWER_CLEARANCE = 12;
   public static final int TOPLEVEL = 50;
   public static final int CHUNK_SIZE = 16;
   public static final int BOTTOM_OF_WORLD_HEIGHT = 5;
@@ -518,6 +520,27 @@ public class Dungeon {
     for (DungeonLevel level : getLevels()) {
       start = level.generateLayout(editor, start).down(Dungeon.VERTICAL_SPACING);
     }
+    editor.setDungeonOccupancy(this::isOccupiedAbove);
+  }
+
+  /**
+   * True if a room or tunnel of a level above {@code level}, or the entrance tower, occupies the
+   * coordinate. Rooms use it to keep a shaft to the surface out of structures that are already
+   * built (upper levels generate first) or that are built later (the tower).
+   */
+  private boolean isOccupiedAbove(Coord coord, int level) {
+    if (origin != null
+        && Math.abs(coord.getX() - origin.getX()) <= TOWER_CLEARANCE
+        && Math.abs(coord.getZ() - origin.getZ()) <= TOWER_CLEARANCE) {
+      return true;
+    }
+    for (int i = 0; i < Math.min(level, levels.size()); i++) {
+      DungeonLevel upper = levels.get(i);
+      if (upper.containsRoomAt(coord) || upper.containsTunnelAt(coord)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public void encase(WorldEditor editor) {

@@ -21,6 +21,8 @@ import greymerk.roguelike.worldgen.WorldEditor;
 public class BotaniaGroveRoom extends BaseRoom {
 
   private static final int POOL_MANA = 100_000;
+  /** Botania's TileSpreader pitch for straight down; BlockSpreader sets -90 for a downward-facing spreader. */
+  private static final float SPREADER_AIM_DOWN = -90f;
   private static final int MYSTICAL_FLOWER_COLORS = 16;
 
   public BotaniaGroveRoom(RoomSetting roomSetting, LevelSettings levelSettings, WorldEditor worldEditor) {
@@ -37,15 +39,20 @@ public class BotaniaGroveRoom extends BaseRoom {
     int outer = cornerInset();
     int inner = outer - 1;
 
-    placeFlowerCorner(at, back, side, outer, inner, true);
-    placeFlowerCorner(at, back, side.reverse(), outer, inner, false);
-    placeFlowerCorner(at, back.reverse(), side, outer, inner, false);
-    placeFlowerCorner(at, back.reverse(), side.reverse(), outer, inner, false);
-
+    // The spreader goes in before the Gourmaryllis so the flower can be linked to it.
+    Coord spreader = null;
     if (isBotaniaLoaded()) {
-      placeManaPool(cornerCell(at, back, side, inner, inner));
+      Coord pool = cornerCell(at, back, side, inner, inner);
+      placeManaPool(pool);
+      spreader = new Coord(pool.getX(), at.getY() + getCeilingHeight() - 1, pool.getZ());
+      placeManaSpreaderAimedDown(spreader);
       placePetalApothecary(at);
     }
+
+    placeFlowerCorner(at, back, side, outer, inner, true, spreader);
+    placeFlowerCorner(at, back, side.reverse(), outer, inner, false, null);
+    placeFlowerCorner(at, back.reverse(), side, outer, inner, false, null);
+    placeFlowerCorner(at, back.reverse(), side.reverse(), outer, inner, false, null);
 
     Coord chest = cornerCell(at, back.reverse(), side.reverse(), inner, inner);
     new TreasureChest(chest, worldEditor)
@@ -61,7 +68,8 @@ public class BotaniaGroveRoom extends BaseRoom {
    * L of three grass blocks against the walls. The inner cell of the 2x2 stays floor
    * so a mana pool or chest can sit there.
    */
-  private void placeFlowerCorner(Coord at, Direction outward, Direction lateral, int outer, int inner, boolean gourmaryllis) {
+  private void placeFlowerCorner(
+      Coord at, Direction outward, Direction lateral, int outer, int inner, boolean gourmaryllis, Coord collector) {
     Coord outerCorner = cornerCell(at, outward, lateral, outer, outer);
     List<Coord> grass = new ArrayList<>(3);
     grass.add(outerCorner);
@@ -70,7 +78,7 @@ public class BotaniaGroveRoom extends BaseRoom {
     for (Coord plot : grass) {
       BlockType.GRASS_BLOCK.getBrush().stroke(worldEditor, plot.copy().down(getDepth()));
       if (gourmaryllis && plot.equals(outerCorner) && isBotaniaLoaded()) {
-        placeGourmaryllis(plot);
+        placeGourmaryllis(plot, collector);
       } else {
         placeMysticalFlower(plot);
       }
@@ -102,9 +110,15 @@ public class BotaniaGroveRoom extends BaseRoom {
     BlockType.GRASS_PLANT.getBrush().stroke(worldEditor, at);
   }
 
-  private void placeGourmaryllis(Coord at) {
+  private void placeGourmaryllis(Coord at, Coord collector) {
     namedBlock("botania:specialFlower", 0).stroke(worldEditor, at);
-    worldEditor.setBotaniaSpecialFlower(at, "gourmaryllis");
+    worldEditor.setBotaniaSpecialFlower(at, "gourmaryllis", collector);
+  }
+
+  /** A basic mana spreader against the ceiling, pointing straight down (rotationY -90) at the pool below. */
+  private void placeManaSpreaderAimedDown(Coord at) {
+    namedBlock("botania:spreader", 0).stroke(worldEditor, at);
+    worldEditor.setBotaniaSpreaderRotation(at, 0f, SPREADER_AIM_DOWN);
   }
 
   private void placeManaPool(Coord at) {

@@ -16,6 +16,7 @@ public enum DimensionPortalKind {
 
   NETHER("vanilla_nether_portal", "minecraft:obsidian"),
   ATUM("atum_portal", "minecraft:sandstone"),
+  AURORIAN("aurorian_portal", "theaurorian:aurorianportalframebricks"),
   AETHER("aether_portal", "minecraft:glowstone"),
   TWILIGHT("twilight_forest_portal", "botania:livingwood"),
   BENEATH("beneath_portal", "depthsupdate:chiseled_deepslate");
@@ -34,6 +35,8 @@ public enum DimensionPortalKind {
         return ATUM;
       case AETHER_PORTAL:
         return AETHER;
+      case AURORIAN_PORTAL:
+        return AURORIAN;
       case TWILIGHT_PORTAL:
         return TWILIGHT;
       case BENEATH_PORTAL:

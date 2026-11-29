@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
+import java.util.function.BiPredicate;
 
 import greymerk.roguelike.dungeon.DungeonBuildJob;
 import greymerk.roguelike.dungeon.DungeonLevel;
@@ -103,6 +104,21 @@ public interface WorldEditor {
   }
 
   default void clearDungeonWaystoneName() {
+  }
+
+  /**
+   * Installs, for the duration of one dungeon build, the answer to "is this coordinate taken by a
+   * dungeon structure above the given level?" Pass null to clear it.
+   */
+  default void setDungeonOccupancy(BiPredicate<Coord, Integer> occupiedAbove) {
+  }
+
+  /**
+   * True if a room or tunnel of a level above {@code level}, or the entrance tower, occupies
+   * {@code coord}. False when no dungeon build is in progress.
+   */
+  default boolean isOccupiedByDungeonAbove(Coord coord, int level) {
+    return false;
   }
 
   /**
@@ -219,12 +235,32 @@ public interface WorldEditor {
   ) {
   }
 
+  /**
+   * Gives an Astral Sorcery collector crystal the state an ancient shrine crystal has: a random
+   * major constellation and maximum rock crystal properties. No-op if the tile is missing or
+   * Astral Sorcery is not loaded.
+   */
+  default void initAstralCollectorCrystal(Coord coord) {
+  }
+
   /** Sets mana on a Botania mana pool tile. No-op if the tile is missing. */
   default void setBotaniaPoolMana(Coord coord, int mana) {
   }
 
-  /** Sets a Botania special flower subtile (e.g. {@code gourmaryllis}). */
+  /** Sets a Botania special flower subtile (e.g. {@code gourmaryllis}), unlinked. */
   default void setBotaniaSpecialFlower(Coord coord, String subTileName) {
+    setBotaniaSpecialFlower(coord, subTileName, null);
+  }
+
+  /**
+   * Sets a Botania special flower subtile and links it to the mana collector (spreader or pool)
+   * at {@code collector}. A null collector leaves the flower unlinked.
+   */
+  default void setBotaniaSpecialFlower(Coord coord, String subTileName, Coord collector) {
+  }
+
+  /** Aims a Botania mana spreader. Pitch -90 is straight down. No-op if the tile is missing. */
+  default void setBotaniaSpreaderRotation(Coord coord, float rotationX, float rotationY) {
   }
 
   /** Writes a string field on an existing tile entity. No-op if the tile is missing. */

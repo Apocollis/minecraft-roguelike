@@ -109,15 +109,23 @@ public class LevelLayout {
         .max(Comparator.comparingInt(this::entranceCount));
   }
 
+  /**
+   * A single-entrance room has solid sides, so a hallway belonging to another branch must not run
+   * through or beside its footprint. The tunnel that ends at the node itself is excluded by
+   * {@link DungeonNode#overlaps(int, DungeonTunnel)}.
+   */
   private Optional<DungeonNode> findSingleEntranceNode(BaseRoom room) {
+    int size = room.getSize() + DungeonNode.ENCASING_SIZE;
     Optional<DungeonNode> fitting = emptyFittingNodes(room)
         .filter(node -> entranceCount(node) == 1)
+        .filter(node -> !anyTunnelsOverlap(node, size))
         .findFirst();
     if (fitting.isPresent()) {
       return fitting;
     }
     return emptyNodes()
         .filter(node -> entranceCount(node) == 1)
+        .filter(node -> !anyTunnelsOverlap(node, size))
         .findFirst();
   }
 

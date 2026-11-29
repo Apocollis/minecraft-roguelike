@@ -8,6 +8,7 @@ import org.junit.Test;
 import greymerk.roguelike.dungeon.base.RoomType;
 import greymerk.roguelike.treasure.loot.ChestType;
 
+import com.github.fnar.roguelike.dungeon.rooms.AstralObservatoryRoom;
 import com.github.fnar.roguelike.dungeon.rooms.BotaniaGroveRoom;
 import com.github.fnar.roguelike.dungeon.rooms.BunkerRoom;
 import com.github.fnar.roguelike.dungeon.rooms.DimensionPortalRoom;
@@ -53,7 +54,7 @@ public class RoomSettingParserTest {
 
   @Test
   public void parse_CanParseDimensionPortalRoomTypes() {
-    String[] types = {"NETHER_PORTAL", "ATUM_PORTAL", "AETHER_PORTAL", "TWILIGHT_PORTAL", "BENEATH_PORTAL"};
+    String[] types = {"NETHER_PORTAL", "ATUM_PORTAL", "AETHER_PORTAL", "TWILIGHT_PORTAL", "BENEATH_PORTAL", "AURORIAN_PORTAL"};
     for (String type : types) {
       String roomSettingJson = "{\n" +
           "  \"type\": \"" + type + "\",\n" +
@@ -64,6 +65,19 @@ public class RoomSettingParserTest {
       assertThat(setting.isSingle()).isTrue();
       assertThat(setting.instantiate(null, null)).isInstanceOf(DimensionPortalRoom.class);
     }
+  }
+
+  @Test
+  public void parse_CanParseAstralObservatoryRoomType() {
+    String roomSettingJson = "{\n" +
+        "  \"type\": \"ASTRAL_OBSERVATORY\",\n" +
+        "  \"frequency\": \"SINGLE\"\n" +
+        "}";
+
+    RoomSetting setting = parseRoomSetting(roomSettingJson);
+    assertThat(setting.getRoomType()).isEqualTo(RoomType.ASTRAL_OBSERVATORY);
+    assertThat(setting.isSingle()).isTrue();
+    assertThat(setting.instantiate(null, null)).isInstanceOf(AstralObservatoryRoom.class);
   }
 
   @Test

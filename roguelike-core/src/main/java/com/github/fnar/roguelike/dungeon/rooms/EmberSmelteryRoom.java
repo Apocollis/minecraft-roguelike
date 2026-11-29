@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 
 import com.github.fnar.forge.ModLoader;
 import com.github.fnar.minecraft.block.SingleBlockBrush;
+import com.github.fnar.roguelike.worldgen.generatables.thresholds.Entryway;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -36,7 +37,7 @@ public class EmberSmelteryRoom extends DarkHallRoom {
   @Override
   public BaseRoom generate(Coord at, List<Direction> entrances) {
     super.generate(at, entrances);
-    generateOverlay(at, entrances);
+    generateOverlay(at);
     return this;
   }
 
@@ -45,9 +46,22 @@ public class EmberSmelteryRoom extends DarkHallRoom {
     return true;
   }
 
-  private void generateOverlay(Coord origin, List<Direction> entrances) {
+  /**
+   * Every entrance stays an open entryway: the staircase and machines face the entrances, so a
+   * door, bars or a walled doorway would hide the room's main feature.
+   */
+  @Override
+  protected void generateDoorways(Coord origin, List<Direction> entrances, int distanceFromOrigin) {
+    for (Direction direction : entrances) {
+      new Entryway(worldEditor)
+          .withFacing(direction)
+          .generate(origin.copy().translate(direction, distanceFromOrigin));
+    }
+  }
+
+  private void generateOverlay(Coord origin) {
     for (OverlayBlock block : BLOCKS) {
-      if (!isOverlayModLoaded(block.name) || isInEntranceDoorway(block.dx, block.dz, entrances)) {
+      if (!isOverlayModLoaded(block.name)) {
         continue;
       }
       namedBlock(block.name, block.meta).stroke(worldEditor, origin.copy().translate(block.dx, block.dy, block.dz));
@@ -56,9 +70,6 @@ public class EmberSmelteryRoom extends DarkHallRoom {
       return;
     }
     for (OverlayConnection connection : CONNECTIONS) {
-      if (isInEntranceDoorway(connection.dx, connection.dz, entrances)) {
-        continue;
-      }
       worldEditor.mergeTileEntityPipeConnections(
           origin.copy().translate(connection.dx, connection.dy, connection.dz),
           connection.north,
@@ -76,37 +87,6 @@ public class EmberSmelteryRoom extends DarkHallRoom {
       return true;
     }
     return isModLoaded(blockName.substring(0, colon));
-  }
-
-  private static boolean isInEntranceDoorway(int dx, int dz, List<Direction> entrances) {
-    for (Direction entrance : entrances) {
-      int along;
-      int across;
-      switch (entrance) {
-        case NORTH:
-          along = -dz;
-          across = dx;
-          break;
-        case SOUTH:
-          along = dz;
-          across = dx;
-          break;
-        case WEST:
-          along = -dx;
-          across = dz;
-          break;
-        case EAST:
-          along = dx;
-          across = dz;
-          break;
-        default:
-          continue;
-      }
-      if (along >= 5 && along <= 7 && Math.abs(across) <= 1) {
-        return true;
-      }
-    }
-    return false;
   }
 
   private boolean isModLoaded(String modId) {

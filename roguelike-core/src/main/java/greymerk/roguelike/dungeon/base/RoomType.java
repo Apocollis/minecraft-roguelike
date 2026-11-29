@@ -17,7 +17,9 @@ import lombok.Getter;
 public enum RoomType {
 
   AETHER_PORTAL(false, false),
+  ASTRAL_OBSERVATORY(false, false),
   ATUM_PORTAL(false, false),
+  AURORIAN_PORTAL(false, false),
   AVIDYA(false, false),
   BEDROOM(false, true),
   BENEATH_PORTAL(false, false),
@@ -112,7 +114,7 @@ public enum RoomType {
   }
 
   public boolean requiresSingleEntrance() {
-    return this == STUDY;
+    return this == STUDY || this == SMITH;
   }
 
   public static RoomType getRandomIntersection(Random random) {

@@ -1,5 +1,6 @@
 package greymerk.roguelike.dungeon.rooms;
 
+import com.github.fnar.roguelike.dungeon.rooms.AstralObservatoryRoom;
 import com.github.fnar.roguelike.dungeon.rooms.BotaniaGroveRoom;
 import com.github.fnar.roguelike.dungeon.rooms.BunkerRoom;
 import com.github.fnar.roguelike.dungeon.rooms.EmberSmelteryRoom;
@@ -106,7 +107,11 @@ public class RoomSetting {
         return new BrickRoom(this, levelSettings, worldEditor);
       case AETHER_PORTAL:
         return new DimensionPortalRoom(this, levelSettings, worldEditor);
+      case ASTRAL_OBSERVATORY:
+        return new AstralObservatoryRoom(this, levelSettings, worldEditor);
       case ATUM_PORTAL:
+        return new DimensionPortalRoom(this, levelSettings, worldEditor);
+      case AURORIAN_PORTAL:
         return new DimensionPortalRoom(this, levelSettings, worldEditor);
       case AVIDYA:
         return new AvidyaRoom(this, levelSettings, worldEditor);

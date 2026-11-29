@@ -25,8 +25,9 @@ public abstract class Threshold {
       return values[random.nextInt(values.length)];
     }
 
-    private static Type randomBlocking(Random random) {
-      Type[] values = new Type[]{DOORWAY, IRON_BARRED, WALLED};
+    /** A blocked doorway is a door or iron bars; a solid wall would hide the entrance entirely. */
+    static Type randomBlocking(Random random) {
+      Type[] values = new Type[]{DOORWAY, IRON_BARRED};
       return values[random.nextInt(values.length)];
     }
 
