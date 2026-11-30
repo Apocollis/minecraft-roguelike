@@ -243,6 +243,45 @@ public interface WorldEditor {
   default void initAstralCollectorCrystal(Coord coord) {
   }
 
+  /**
+   * True for ground a structure may sit on: not air, liquid, foliage (leaves, logs), snow layers
+   * or plants. Used to find the real surface under trees and water.
+   */
+  default boolean isTerrainBlock(Coord coord) {
+    return isSolidBlock(coord);
+  }
+
+  /**
+   * The registry name of the source block of a Forge fluid (e.g. {@code hot_spring_water}), or
+   * null if the fluid is not registered.
+   */
+  default String fluidBlockName(String fluidName) {
+    return null;
+  }
+
+  /**
+   * Assigns a mob to a Dungeon Additions disappearing spawner block already placed at
+   * {@code coord}. No-op if the tile is missing or the mod is not loaded.
+   */
+  default boolean configureDisappearingSpawner(Coord coord, String entityId, int count, int activatingRange) {
+    return false;
+  }
+
+  /**
+   * Spawns a Quark glass item frame in the air cell {@code coord}, facing {@code facing} (so it
+   * hangs on the wall behind it) and holding {@code item}. False if it could not be placed.
+   */
+  default boolean placeGlassItemFrame(Coord coord, Direction facing, RldItemStack item) {
+    return false;
+  }
+
+  /**
+   * Turns the Thaumcraft banner already placed at {@code coord} into a wall banner facing
+   * {@code facing}, the side of its wall it hangs on. No-op if the tile is missing.
+   */
+  default void setThaumcraftWallBanner(Coord coord, Direction facing) {
+  }
+
   /** Sets mana on a Botania mana pool tile. No-op if the tile is missing. */
   default void setBotaniaPoolMana(Coord coord, int mana) {
   }

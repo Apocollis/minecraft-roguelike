@@ -63,6 +63,34 @@ public enum DimensionPortalKind {
     }
   }
 
+  /**
+   * The moat liquid for this portal, or null to use the level theme's liquid (also the fallback
+   * when a modded fluid is not registered).
+   */
+  public BlockBrush liquidBrush(WorldEditor worldEditor) {
+    switch (this) {
+      case NETHER:
+        return BlockType.LAVA_STILL.getBrush();
+      case AETHER:
+        return fluidBrush(worldEditor, "astralsorcery.liquidstarlight");
+      case ATUM:
+        return fluidBrush(worldEditor, "sand");
+      case AURORIAN:
+        return fluidBrush(worldEditor, "tamoonwater");
+      case TWILIGHT:
+        return fluidBrush(worldEditor, "hot_spring_water");
+      case BENEATH:
+        return namedBlock("minecraft:slime");
+      default:
+        return null;
+    }
+  }
+
+  private static BlockBrush fluidBrush(WorldEditor worldEditor, String fluidName) {
+    String blockName = worldEditor.fluidBlockName(fluidName);
+    return blockName == null ? null : namedBlock(blockName);
+  }
+
   public void decorate(WorldEditor worldEditor, Coord origin, Direction front, int wallDist, int ceilingHeight) {
     switch (this) {
       case AETHER:

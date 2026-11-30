@@ -7,12 +7,16 @@ import com.github.fnar.util.Pair;
 import com.github.fnar.util.ReportThisIssueException;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.monster.EntitySlime;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -29,10 +33,45 @@ public class EntityJoinWorld1_12 {
   public void OnEntityJoinWorld(EntityJoinWorldEvent event) {
 
     try {
+      equipBareCultLeader(event);
       equipMobIfSpawnedByRoguelikeSpawner(event);
     } catch (Exception exception) {
       new ReportThisIssueException(exception).printStackTrace();
     }
+  }
+
+  private static final String CULT_LEADER = "thaumcraft:cultistleader";
+  private static final String CASTER_GAUNTLET = "thaumcraft:caster_basic";
+
+  /**
+   * Dungeon Additions spawns mobs without their initial-spawn hook, so a Thaumcraft cult leader it
+   * spawns (the Cult Boss room) arrives with no gear. A leader that wears no armour is given its
+   * own initial-spawn equipment, plus a caster gauntlet in the off hand. Drops are left to other
+   * mods, so every drop chance is 0. Leaders that already wear armour are left alone.
+   */
+  private static void equipBareCultLeader(EntityJoinWorldEvent event) {
+    World world = event.getWorld();
+    if (world.isRemote || !(event.getEntity() instanceof EntityLiving living)) {
+      return;
+    }
+    ResourceLocation key = EntityList.getKey(living);
+    if (key == null || !CULT_LEADER.equals(key.toString()) || wearsArmor(living)) {
+      return;
+    }
+    living.onInitialSpawn(world.getDifficultyForLocation(living.getPosition()), null);
+    Item gauntlet = Item.REGISTRY.getObject(new ResourceLocation(CASTER_GAUNTLET));
+    if (gauntlet != null) {
+      living.setItemStackToSlot(EntityEquipmentSlot.OFFHAND, new ItemStack(gauntlet));
+    }
+    for (EntityEquipmentSlot slot : EntityEquipmentSlot.values()) {
+      living.setDropChance(slot, 0f);
+    }
+  }
+
+  private static boolean wearsArmor(EntityLiving living) {
+    return Arrays.stream(EntityEquipmentSlot.values())
+        .filter(slot -> slot.getSlotType() == EntityEquipmentSlot.Type.ARMOR)
+        .anyMatch(slot -> !living.getItemStackFromSlot(slot).isEmpty());
   }
 
   private static void equipMobIfSpawnedByRoguelikeSpawner(EntityJoinWorldEvent event) {

@@ -33,7 +33,8 @@ class BlockSetParser {
         parseGlass(json).orElse(baseBlockSet.getGlass()),
         parseCrop(json).orElse(baseBlockSet.getCrop()),
         parseBookshelf(json).orElse(baseBlockSet.getBookshelf()),
-        parsePortalWall(json).orElse(baseBlockSet.getConfiguredPortalWall())
+        parsePortalWall(json).orElse(baseBlockSet.getConfiguredPortalWall()),
+        parseFloorSlab(json).orElse(baseBlockSet.getFloorSlab())
     );
   }
 
@@ -154,6 +155,15 @@ class BlockSetParser {
     }
     if (json.has("bookshelves")) {
       return ofNullable(BlockProvider.create(json.get("bookshelves").getAsJsonObject()));
+    }
+    return empty();
+  }
+
+  private static Optional<BlockBrush> parseFloorSlab(JsonObject json) throws DungeonSettingParseException {
+    for (String key : new String[]{"floorslab", "floor_slab", "floorSlab"}) {
+      if (json.has(key)) {
+        return ofNullable(BlockProvider.create(json.get(key).getAsJsonObject()));
+      }
     }
     return empty();
   }

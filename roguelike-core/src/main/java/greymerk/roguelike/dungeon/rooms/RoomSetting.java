@@ -3,6 +3,7 @@ package greymerk.roguelike.dungeon.rooms;
 import com.github.fnar.roguelike.dungeon.rooms.AstralObservatoryRoom;
 import com.github.fnar.roguelike.dungeon.rooms.BotaniaGroveRoom;
 import com.github.fnar.roguelike.dungeon.rooms.BunkerRoom;
+import com.github.fnar.roguelike.dungeon.rooms.CultBossRoom;
 import com.github.fnar.roguelike.dungeon.rooms.EmberSmelteryRoom;
 import com.github.fnar.roguelike.dungeon.rooms.FountainRoom;
 import com.github.fnar.roguelike.dungeon.rooms.DimensionPortalRoom;
@@ -133,6 +134,8 @@ public class RoomSetting {
         return new CornerRoom(this, levelSettings, worldEditor);
       case CREEPER:
         return new DungeonsCreeperDen(this, levelSettings, worldEditor);
+      case CULT_BOSS:
+        return new CultBossRoom(this, levelSettings, worldEditor);
       case CRYPT:
         return new DungeonsCrypt(this, levelSettings, worldEditor);
       case DARKHALL:

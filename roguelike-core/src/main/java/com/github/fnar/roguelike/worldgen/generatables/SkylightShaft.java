@@ -48,7 +48,7 @@ public class SkylightShaft {
   public int generate(Coord center, int startY, BlockBrush wall, BlockBrush cap, StairsBlock rim) {
     int x = center.getX();
     int z = center.getZ();
-    int capY = findCapY(y -> worldEditor.isAirBlock(new Coord(x, y, z)), startY, WORLD_TOP);
+    int capY = findCapY(y -> worldEditor.isTerrainBlock(new Coord(x, y, z)), startY, WORLD_TOP);
 
     wall.fill(worldEditor, RectSolid.newRect(
         new Coord(x - 1, startY, z - 1),
@@ -125,13 +125,14 @@ public class SkylightShaft {
   }
 
   /**
-   * The cap sits on the highest non-air block at or above {@code startY}, so liquid, leaves and
-   * snow count as surface. It is always at least one block above {@code startY} so the shaft has
-   * room for an interior.
+   * The cap sits on the highest terrain block at or above {@code startY}. Foliage, snow, plants
+   * and liquid are not terrain, so under trees the cap is flush with the ground and under water it
+   * is flush with the lake or sea bed. It is always at least one block above {@code startY} so the
+   * shaft has room for an interior.
    */
-  static int findCapY(IntPredicate isAirAtY, int startY, int maxY) {
+  static int findCapY(IntPredicate isTerrainAtY, int startY, int maxY) {
     for (int y = maxY; y >= startY; y--) {
-      if (!isAirAtY.test(y)) {
+      if (isTerrainAtY.test(y)) {
         return Math.max(y, startY + 1);
       }
     }

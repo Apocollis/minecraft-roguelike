@@ -32,6 +32,7 @@ public enum RoomType {
   CORNER(false, false),
   CREEPER(true, false),
   CRYPT(true, false),
+  CULT_BOSS(false, false),
   DARKHALL(true, false),
   EMBER_SMELTERY(false, false),
   ENCHANT(false, true),

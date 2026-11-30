@@ -61,25 +61,31 @@ public class SkylightShaftTest {
   }
 
   @Test
-  public void findCapY_usesHighestNonAirBlock() {
-    // terrain surface at Y 70, air above
-    assertThat(SkylightShaft.findCapY(y -> y > 70, 40, 255)).isEqualTo(70);
+  public void findCapY_usesHighestTerrainBlock() {
+    // terrain surface at Y 70
+    assertThat(SkylightShaft.findCapY(y -> y <= 70, 40, 255)).isEqualTo(70);
   }
 
   @Test
-  public void findCapY_countsTreesAndLiquidAsSurface() {
-    // a leaf at Y 85 above a ground surface at Y 70
-    assertThat(SkylightShaft.findCapY(y -> y != 85 && y > 70, 40, 255)).isEqualTo(85);
+  public void findCapY_ignoresTreesAboveTheGround() {
+    // ground at Y 70; trunk and leaves occupy 71..85 but are not terrain
+    assertThat(SkylightShaft.findCapY(y -> y <= 70, 40, 255)).isEqualTo(70);
+  }
+
+  @Test
+  public void findCapY_underWaterSitsOnTheBed() {
+    // sea bed at Y 55, water above is not terrain
+    assertThat(SkylightShaft.findCapY(y -> y <= 55, 40, 255)).isEqualTo(55);
   }
 
   @Test
   public void findCapY_neverSitsAtOrBelowTheStart() {
-    // open sky right above the ceiling: only the ceiling itself is solid
-    assertThat(SkylightShaft.findCapY(y -> y > 40, 40, 255)).isEqualTo(41);
+    // open sky right above the ceiling: only the ceiling itself is terrain
+    assertThat(SkylightShaft.findCapY(y -> y <= 40, 40, 255)).isEqualTo(41);
   }
 
   @Test
-  public void findCapY_allAirStillLeavesRoomForAnInterior() {
-    assertThat(SkylightShaft.findCapY(y -> true, 40, 255)).isEqualTo(41);
+  public void findCapY_noTerrainStillLeavesRoomForAnInterior() {
+    assertThat(SkylightShaft.findCapY(y -> false, 40, 255)).isEqualTo(41);
   }
 }

@@ -60,7 +60,8 @@ public class DimensionPortalRoom extends BaseRoom {
         origin.copy().north(wallDist).west(wallDist).down(depth),
         origin.copy().south(wallDist).east(wallDist).down(depth)
     ));
-    primaryLiquidBrush().fill(worldEditor, RectSolid.newRect(
+    BlockBrush kindLiquid = portalKind.liquidBrush(worldEditor);
+    (kindLiquid != null ? kindLiquid : primaryLiquidBrush()).fill(worldEditor, RectSolid.newRect(
         origin.copy().north(wallDist).west(wallDist).down(),
         origin.copy().south(wallDist).east(wallDist).down(2)
     ), true, false);
@@ -91,7 +92,8 @@ public class DimensionPortalRoom extends BaseRoom {
   }
 
   private void createPathFromEachEntranceToTheCenterOverTheLiquid(Coord origin, Direction front) {
-    Direction walkwayDirection = front.reverse();
+    // The bridge starts at the entrance side and runs to the portal; the chest stays far side.
+    Direction walkwayDirection = front;
     primaryFloorBrush().fill(worldEditor, RectSolid.newRect(
         origin.copy().translate(walkwayDirection.left()).down(),
         origin.copy().translate(walkwayDirection.right()).translate(walkwayDirection, getWallDist()).down(2)

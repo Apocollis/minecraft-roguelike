@@ -249,6 +249,32 @@ public class WorldEditor1_12 implements WorldEditor {
     return getBlockStateAt(coord).getMaterial().isSolid();
   }
 
+  @Override
+  public boolean isTerrainBlock(Coord coord) {
+    scratchPos.setPos(coord.getX(), coord.getY(), coord.getZ());
+    IBlockState state = getChunk(scratchPos).getBlockState(scratchPos);
+    net.minecraft.block.material.Material material = state.getMaterial();
+    if (material.isLiquid() || material.isReplaceable() || !material.isSolid()) {
+      return false;
+    }
+    if (material == net.minecraft.block.material.Material.LEAVES
+        || material == net.minecraft.block.material.Material.CACTUS
+        || material == net.minecraft.block.material.Material.GOURD) {
+      return false;
+    }
+    Block block = state.getBlock();
+    return !block.isLeaves(state, world, scratchPos) && !block.isWood(world, scratchPos);
+  }
+
+  @Override
+  public String fluidBlockName(String fluidName) {
+    net.minecraftforge.fluids.Fluid fluid = net.minecraftforge.fluids.FluidRegistry.getFluid(fluidName);
+    if (fluid == null || fluid.getBlock() == null || fluid.getBlock().getRegistryName() == null) {
+      return null;
+    }
+    return fluid.getBlock().getRegistryName().toString();
+  }
+
   private Chunk getChunk(BlockPos pos) {
     int cx = pos.getX() >> 4;
     int cz = pos.getZ() >> 4;
@@ -765,6 +791,7 @@ public class WorldEditor1_12 implements WorldEditor {
   public void setItem(Coord coord, int slot, RldItemStack itemStack) {
     TileEntity tileEntity = getTileEntity(coord);
     if (!(tileEntity instanceof IInventory inventory)) {
+      setItemInHandler(coord, tileEntity, slot, itemStack);
       return;
     }
     ItemStack forgeItemStack = null;
@@ -799,6 +826,31 @@ public class WorldEditor1_12 implements WorldEditor {
     }
   }
 
+  /** Item-handler tiles that are not IInventory (e.g. Charm's bookshelf chest). */
+  private static net.minecraftforge.items.IItemHandler itemHandlerOf(TileEntity tile) {
+    if (tile == null) {
+      return null;
+    }
+    return tile.getCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
+  }
+
+  private void setItemInHandler(Coord coord, TileEntity tile, int slot, RldItemStack itemStack) {
+    net.minecraftforge.items.IItemHandler handler = itemHandlerOf(tile);
+    if (!(handler instanceof net.minecraftforge.items.IItemHandlerModifiable modifiable)
+        || slot < 0 || slot >= handler.getSlots()) {
+      return;
+    }
+    try {
+      ItemStack forgeItemStack = new ItemMapper1_12().map(itemStack);
+      if (forgeItemStack != null) {
+        modifiable.setStackInSlot(slot, forgeItemStack);
+        tile.markDirty();
+      }
+    } catch (CouldNotMapItemException e) {
+      logger.error(e);
+    }
+  }
+
   @Override
   public void setLootTable(Coord coord, String table) {
     if (getTileEntity(coord) instanceof TileEntityChest chest) {
@@ -810,17 +862,20 @@ public class WorldEditor1_12 implements WorldEditor {
   public int getCapacity(TreasureChest treasureChest) {
     TileEntity tileEntity = getTileEntity(treasureChest.getCoord());
     if (!(tileEntity instanceof TileEntityLockableLoot lockableLoot)) {
-      return 0;
+      net.minecraftforge.items.IItemHandler handler = itemHandlerOf(tileEntity);
+      return handler == null ? 0 : handler.getSlots();
     }
     return lockableLoot.getSizeInventory();
   }
 
   @Override
   public boolean isEmptySlot(TreasureChest treasureChest, int slot) {
-    if (getTileEntity(treasureChest.getCoord()) instanceof TileEntityLockableLoot lockableLoot) {
+    TileEntity tile = getTileEntity(treasureChest.getCoord());
+    if (tile instanceof TileEntityLockableLoot lockableLoot) {
       return lockableLoot.getStackInSlot(slot).isEmpty();
     }
-    return true;
+    net.minecraftforge.items.IItemHandler handler = itemHandlerOf(tile);
+    return handler == null || handler.getStackInSlot(slot).isEmpty();
   }
 
   @Override
@@ -929,6 +984,82 @@ public class WorldEditor1_12 implements WorldEditor {
     if (com.github.fnar.minecraft.compat.AstralCollectorCrystal1_12.initialize(tile, getRandom())) {
       syncTile(coord, tile);
     }
+  }
+
+  @Override
+  public boolean configureDisappearingSpawner(Coord coord, String entityId, int count, int activatingRange) {
+    if (world == null || world.isRemote || coord == null) {
+      return false;
+    }
+    TileEntity tile = getTileEntity(coord);
+    if (tile == null) {
+      logger.warn("No tile entity at {} to configure as a disappearing spawner", coord);
+      return false;
+    }
+    boolean configured = com.github.fnar.minecraft.compat.DungeonAdditionsSpawner1_12
+        .configure(tile, entityId, count, activatingRange);
+    if (configured) {
+      syncTile(coord, tile);
+    }
+    return configured;
+  }
+
+  @Override
+  public boolean placeGlassItemFrame(Coord coord, Direction facing, RldItemStack item) {
+    if (world == null || world.isRemote || coord == null || facing == null || item == null) {
+      return false;
+    }
+    ItemStack stack;
+    try {
+      stack = new ItemMapper1_12().map(item);
+    } catch (CouldNotMapItemException e) {
+      logger.error(e);
+      return false;
+    }
+    if (stack == null || stack.isEmpty()) {
+      return false;
+    }
+    net.minecraft.util.EnumFacing enumFacing;
+    if (facing == Direction.UP) {
+      enumFacing = net.minecraft.util.EnumFacing.UP;
+    } else if (facing == Direction.DOWN) {
+      enumFacing = net.minecraft.util.EnumFacing.DOWN;
+    } else {
+      // Horizontal: by the actual translation, not DirectionMapper1_12's inverted blocks.
+      Coord step = coord.copy().translate(facing);
+      enumFacing = net.minecraft.util.EnumFacing.getFacingFromVector(
+          step.getX() - coord.getX(), 0, step.getZ() - coord.getZ());
+    }
+    return com.github.fnar.minecraft.compat.QuarkGlassItemFrame1_12
+        .place(world, BlockPosMapper1_12.map(coord), enumFacing, stack);
+  }
+
+  @Override
+  public void setThaumcraftWallBanner(Coord coord, Direction facing) {
+    if (world == null || world.isRemote || coord == null || facing == null) {
+      return;
+    }
+    TileEntity tile = getTileEntity(coord);
+    if (tile == null) {
+      logger.warn("No tile entity at {} to set up as a Thaumcraft wall banner", coord);
+      return;
+    }
+    // Thaumcraft's own placement code stores the clicked wall face: south 0, west 4, north 8, east 12.
+    Coord step = coord.copy().translate(facing);
+    int dx = step.getX() - coord.getX();
+    int dz = step.getZ() - coord.getZ();
+    byte rotation = dz > 0 ? 0 : dz < 0 ? (byte) 8 : dx < 0 ? (byte) 4 : (byte) 12;
+    try {
+      tile.getClass().getMethod("setBannerFacing", byte.class).invoke(tile, rotation);
+      tile.getClass().getMethod("setWall", boolean.class).invoke(tile, true);
+    } catch (ReflectiveOperationException e) {
+      NBTTagCompound nbt = tile.writeToNBT(new NBTTagCompound());
+      nbt.setByte("facing", rotation);
+      nbt.setBoolean("wall", true);
+      tile.readFromNBT(nbt);
+    }
+    tile.markDirty();
+    syncTile(coord, tile);
   }
 
   @Override

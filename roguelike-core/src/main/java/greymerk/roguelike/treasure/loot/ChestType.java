@@ -25,6 +25,7 @@ public class ChestType {
   public static ChestType ENCHANTING = new ChestType("ENCHANTING");
   public static ChestType MUSIC = new ChestType("MUSIC");
   public static ChestType SMITH = new ChestType("SMITH");
+  public static ChestType BOOK = new ChestType("BOOK");
 
   public static final ChestType[] COMMON_TREASURES = {BLOCKS, FOOD, GARDEN, JUNK, SUPPLIES, TOOLS};
   public static final ChestType[] UNCOMMON_TREASURES = {ARMOUR, ORE, POTIONS, TOOLS, WEAPONS};

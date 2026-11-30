@@ -27,6 +27,7 @@ public class BlockSet {
   private BlockBrush crop;
   private BlockBrush bookshelf = BlockType.BOOKSHELF.getBrush();
   private BlockBrush portalWall;
+  private BlockBrush floorSlab;
 
   public BlockSet() {
   }
@@ -115,6 +116,24 @@ public class BlockSet {
       BlockBrush bookshelf,
       BlockBrush portalWall
   ) {
+    this(floor, walls, stair, pillar, door, lightBlock, liquid, bars, glass, crop, bookshelf, portalWall, null);
+  }
+
+  public BlockSet(
+      BlockBrush floor,
+      BlockBrush walls,
+      StairsBlock stair,
+      BlockBrush pillar,
+      DoorBlock door,
+      BlockBrush lightBlock,
+      BlockBrush liquid,
+      BlockBrush bars,
+      BlockBrush glass,
+      BlockBrush crop,
+      BlockBrush bookshelf,
+      BlockBrush portalWall,
+      BlockBrush floorSlab
+  ) {
     this.floor = floor;
     this.walls = walls;
     this.stair = stair;
@@ -127,6 +146,7 @@ public class BlockSet {
     this.crop = crop;
     this.bookshelf = bookshelf;
     this.portalWall = portalWall;
+    this.floorSlab = floorSlab;
   }
 
   static BlockSet inherit(
@@ -154,7 +174,8 @@ public class BlockSet {
         ofNullable(childBlockSet.getGlass()).orElse(parentBlockSet.getGlass()),
         ofNullable(childBlockSet.getCrop()).orElse(parentBlockSet.getCrop()),
         ofNullable(childBlockSet.getBookshelf()).orElse(parentBlockSet.getBookshelf()),
-        ofNullable(childBlockSet.portalWall).orElse(parentBlockSet.portalWall));
+        ofNullable(childBlockSet.portalWall).orElse(parentBlockSet.portalWall),
+        ofNullable(childBlockSet.floorSlab).orElse(parentBlockSet.floorSlab));
   }
 
   public BlockBrush getWall() {
@@ -207,5 +228,10 @@ public class BlockSet {
 
   BlockBrush getConfiguredPortalWall() {
     return portalWall;
+  }
+
+  /** The slab version of the floor if the theme configures one, otherwise null. */
+  public BlockBrush getFloorSlab() {
+    return floorSlab == null ? null : floorSlab.copy();
   }
 }

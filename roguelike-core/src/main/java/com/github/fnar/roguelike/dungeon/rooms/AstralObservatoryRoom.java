@@ -64,13 +64,14 @@ public class AstralObservatoryRoom extends BaseRoom {
           + "building a plain chamber", at, levelSettings.getLevel());
       return;
     }
-    generateAltarAndCrystal(column.get());
     new SkylightShaft(worldEditor).generate(
         column.get(),
         at.getY() + getCeilingHeight(),
         primaryWallBrush(),
         BlockType.GLASS.getBrush(),
         primaryStairBrush().copy());
+    // The table is placed last: it only works when placed after the crystal exists.
+    generateCrystalThenAltar(column.get());
   }
 
   /**
@@ -137,15 +138,16 @@ public class AstralObservatoryRoom extends BaseRoom {
 
   /**
    * The table sits on the floor and the crystal three blocks above it. The two blocks between
-   * stay air so the table keeps its own view of the sky.
+   * stay air so the table keeps its own view of the sky. The crystal goes first, then the table,
+   * because the table has to be placed after the crystal to work.
    */
-  private void generateAltarAndCrystal(Coord at) {
-    // ALTAR_1 is the Luminous Crafting Table.
-    namedBlock("astralsorcery:blockaltar", 0).stroke(worldEditor, at, true, true);
-
+  private void generateCrystalThenAltar(Coord at) {
     Coord crystal = at.copy().up(CRYSTAL_HEIGHT);
     namedBlock("astralsorcery:blockcollectorcrystal", 0).stroke(worldEditor, crystal, true, true);
     worldEditor.initAstralCollectorCrystal(crystal);
+
+    // ALTAR_1 is the Luminous Crafting Table.
+    namedBlock("astralsorcery:blockaltar", 0).stroke(worldEditor, at, true, true);
   }
 
   private boolean isAstralSorceryLoaded() {

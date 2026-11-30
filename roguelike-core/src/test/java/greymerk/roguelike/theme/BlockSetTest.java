@@ -153,4 +153,36 @@ public class BlockSetTest {
     SingleBlockBrush portalWallBrush = (SingleBlockBrush) test.getPortalWall();
     assertThat(portalWallBrush.getJson()).isEqualTo(portalWall);
   }
+
+  @Test
+  public void omittedFloorSlabDefaultsToNull() {
+    BlockSet test = BlockSetParser.parseBlockSet(new JsonObject(), new BlockSet());
+    assertThat(test.getFloorSlab()).isNull();
+  }
+
+  @Test
+  public void jsonFloorSlab() {
+    JsonObject json = new JsonObject();
+    JsonObject slab = new JsonObject();
+    slab.addProperty("name", "mod:tile_slab");
+    slab.addProperty("meta", 2);
+    json.add("floorslab", slab);
+
+    BlockSet test = BlockSetParser.parseBlockSet(json, new BlockSet());
+
+    assertThat(((SingleBlockBrush) test.getFloorSlab()).getJson()).isEqualTo(slab);
+  }
+
+  @Test
+  public void floorSlabIsInheritedWhenTheChildOmitsIt() {
+    JsonObject json = new JsonObject();
+    JsonObject slab = new JsonObject();
+    slab.addProperty("name", "mod:tile_slab");
+    json.add("floorslab", slab);
+    BlockSet parent = BlockSetParser.parseBlockSet(json, new BlockSet());
+
+    BlockSet merged = BlockSet.inherit(parent, new BlockSet());
+
+    assertThat(merged.getFloorSlab()).isNotNull();
+  }
 }

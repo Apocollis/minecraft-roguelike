@@ -28,6 +28,7 @@ public class TreasureChest {
   private final WorldEditor worldEditor;
   private boolean isTrapped;
   private Direction facing;
+  private BlockBrush customBlock;
 
   public TreasureChest(
       Coord pos,
@@ -90,6 +91,15 @@ public class TreasureChest {
     return random.nextInt(30 / (max(1, level))) == 0;
   }
 
+  /**
+   * Places this block instead of a vanilla chest (for example a modded bookshelf chest). The
+   * block's tile entity must expose an item handler or inventory for the loot to be filled.
+   */
+  public TreasureChest withBlock(BlockBrush customBlock) {
+    this.customBlock = customBlock;
+    return this;
+  }
+
   public TreasureChest withTrap(boolean isTrapped) {
     this.isTrapped = isTrapped;
     return this;
@@ -139,6 +149,13 @@ public class TreasureChest {
 
   // TODO: Could this class be a block brush?
   public Optional<TreasureChest> stroke(WorldEditor worldEditor, Coord coord) {
+    if (customBlock != null) {
+      if (!customBlock.stroke(worldEditor, coord)) {
+        return Optional.empty();
+      }
+      this.worldEditor.getTreasureManager().addChest(this);
+      return Optional.of(this);
+    }
     if (!isValidChestSpace()) {
       return Optional.empty();
     }
