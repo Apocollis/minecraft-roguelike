@@ -59,6 +59,14 @@ public interface ChunkReservation {
   default void populateOne(int chunkX, int chunkZ) {
   }
 
+  /**
+   * Offers the chunks about to be loaded, first needed first ({@link ChunkArea#pack} positions), so
+   * a background generator can have their terrain ready. Loads nothing; no-op by default. The
+   * request ends with {@link #release()}.
+   */
+  default void requestTerrain(List<Long> chunksInLoadOrder) {
+  }
+
   /** Packed positions whose populate {@link #loadSuppressed} cancelled since the last call. */
   default List<Long> drainSuppressed() {
     return Collections.emptyList();

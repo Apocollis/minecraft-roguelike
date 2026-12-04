@@ -301,6 +301,7 @@ public class DungeonBuildJob {
       reservation = editor.reserveChunks(footprint.getAll().size());
       preparePolicy = new ChunkPreparePolicy(reservation, footprint, POPULATE_WAIT_TICKS,
           () -> editor.getNearestPlayerPos(coord));
+      reservation.requestTerrain(preparePolicy.loadOrder());
       logger.info("Preparing {} footprint chunks for dungeon id {} at {}.", footprint.getAll().size(), settings.getId(), coord);
     }
     return preparePolicy;

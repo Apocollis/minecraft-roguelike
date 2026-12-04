@@ -95,4 +95,14 @@ public class ChunkAreaTest {
     }
     return result;
   }
+
+  @Test
+  public void vanillaPackingMatchesChunkPosAsLong() {
+    int[][] chunks = {{0, 0}, {5, 7}, {-1, 3}, {4, -9}, {-30000, -30000}, {1875000, -1875000}};
+    for (int[] chunk : chunks) {
+      long vanilla = (chunk[0] & 0xFFFFFFFFL) | (chunk[1] & 0xFFFFFFFFL) << 32;
+      org.assertj.core.api.Assertions.assertThat(ChunkArea.toVanillaPacked(ChunkArea.pack(chunk[0], chunk[1])))
+          .as("chunk %d,%d", chunk[0], chunk[1]).isEqualTo(vanilla);
+    }
+  }
 }

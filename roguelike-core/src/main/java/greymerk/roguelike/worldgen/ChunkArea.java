@@ -19,6 +19,14 @@ public final class ChunkArea {
     return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
   }
 
+  /**
+   * A position packed the way Minecraft's {@code ChunkPos.asLong} does (x in the low 32 bits, z in
+   * the high 32), the other way round from {@link #pack(int, int)}. For APIs that take vanilla positions.
+   */
+  public static long toVanillaPacked(long packed) {
+    return (chunkX(packed) & 0xFFFFFFFFL) | ((chunkZ(packed) & 0xFFFFFFFFL) << 32);
+  }
+
   public static int chunkX(long packed) {
     return (int) (packed >> 32);
   }

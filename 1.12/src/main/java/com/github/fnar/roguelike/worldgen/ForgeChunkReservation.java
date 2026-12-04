@@ -19,6 +19,7 @@ import com.github.fnar.roguelike.Roguelike;
 
 import greymerk.roguelike.dungeon.Dungeon;
 import greymerk.roguelike.mixin.MixinChunkPopulateInvoker;
+import greymerk.roguelike.worldgen.ChunkArea;
 import greymerk.roguelike.worldgen.ChunkLoadState;
 import greymerk.roguelike.worldgen.ChunkReservation;
 
@@ -36,6 +37,7 @@ public class ForgeChunkReservation implements ChunkReservation {
   private final World world;
   private final List<Ticket> tickets = new ArrayList<>();
   private final Set<ChunkPos> held = new HashSet<>();
+  private int terrainRequestId;
 
   public ForgeChunkReservation(World world, int chunkCount) {
     this.world = world;
@@ -148,8 +150,32 @@ public class ForgeChunkReservation implements ChunkReservation {
     return PopulateSuppress.drain();
   }
 
+  /**
+   * Asks Chunk Steward's workers to generate these chunks ahead of {@link #loadSuppressed}, which
+   * then installs finished results instead of generating them. Nothing is loaded here; an id of 0
+   * (nothing accepted, or an older Steward) means carry on as before.
+   */
+  @Override
+  public void requestTerrain(List<Long> chunksInLoadOrder) {
+    if (terrainRequestId != 0 || chunksInLoadOrder.isEmpty() || !(world instanceof WorldServer)
+        || !StewardTerrain.available()) {
+      return;
+    }
+    long[] positions = new long[chunksInLoadOrder.size()];
+    for (int i = 0; i < positions.length; i++) {
+      positions[i] = ChunkArea.toVanillaPacked(chunksInLoadOrder.get(i));
+    }
+    terrainRequestId = StewardTerrain.request(world.provider.getDimension(), positions);
+    logger.info("Chunk Steward terrain request for {} footprint chunks: {}.", positions.length,
+        terrainRequestId > 0 ? "id " + terrainRequestId : "not accepted");
+  }
+
   @Override
   public void release() {
+    if (terrainRequestId != 0) {
+      StewardTerrain.release(terrainRequestId);
+      terrainRequestId = 0;
+    }
     for (Ticket ticket : tickets) {
       ForgeChunkManager.releaseTicket(ticket);
     }

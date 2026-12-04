@@ -223,6 +223,21 @@ public final class ChunkPreparePolicy {
     }
   }
 
+  /** The most chunks one terrain request may name. */
+  static final int MAX_TERRAIN_REQUEST = 1024;
+
+  /**
+   * Every chunk the LOAD pass will touch (the footprint and the +X, +Z, +XZ neighbours of each
+   * populate chunk), nearest the nearest player first, which is the order {@link #onePrepare} takes
+   * them in. Ties keep tracking order. At most {@value #MAX_TERRAIN_REQUEST}.
+   */
+  public List<Long> loadOrder() {
+    Coord focus = focus();
+    List<Long> order = new ArrayList<>(pendingLoad);
+    order.sort(java.util.Comparator.comparingLong(chunk -> distanceSq(chunk, focus)));
+    return order.size() > MAX_TERRAIN_REQUEST ? new ArrayList<>(order.subList(0, MAX_TERRAIN_REQUEST)) : order;
+  }
+
   private Coord focus() {
     Coord focus = nearestPlayer.get();
     return focus == null ? new Coord(0, 0, 0) : focus;

@@ -128,6 +128,36 @@ public class ChunkPreparePolicyTest {
   }
 
   @Test
+  public void loadOrderListsEveryChunkTheLoadPassWillTouchNearestFirst() {
+    ChunkFootprint footprint = footprint();
+    ChunkPreparePolicy policy = new ChunkPreparePolicy(new FakeReservation(), footprint, 600);
+
+    List<Long> order = policy.loadOrder();
+
+    assertThat(order).doesNotHaveDuplicates().containsAll(footprint.getAll());
+    // the +X, +Z and +XZ neighbours of the populate set, one past the footprint edge
+    int maxX = footprint.getAll().stream().mapToInt(ChunkArea::chunkX).max().getAsInt();
+    assertThat(order).contains(ChunkArea.pack(maxX + 1, 0));
+    double previous = -1;
+    for (long chunk : order) {
+      double distance = Math.hypot(ChunkArea.chunkCenter(ChunkArea.chunkX(chunk)), ChunkArea.chunkCenter(ChunkArea.chunkZ(chunk)));
+      assertThat(distance).isGreaterThanOrEqualTo(previous);
+      previous = distance;
+    }
+  }
+
+  @Test
+  public void loadOrderIsCappedAtTheTerrainRequestLimit() {
+    Set<Long> inner = new LinkedHashSet<>();
+    Set<Long> all = new LinkedHashSet<>();
+    ChunkArea.addBox(inner, 0, 0, 600, 600, 0);
+    ChunkArea.addBox(all, 0, 0, 600, 600, 1);
+    ChunkPreparePolicy policy = new ChunkPreparePolicy(new FakeReservation(), new ChunkFootprint(all, inner), 600);
+
+    assertThat(policy.loadOrder()).hasSize(ChunkPreparePolicy.MAX_TERRAIN_REQUEST);
+  }
+
+  @Test
   public void atMostOneHeavyStepPerTick() {
     FakeReservation world = new FakeReservation();
     ChunkPreparePolicy policy = new ChunkPreparePolicy(world, footprint(), 600);

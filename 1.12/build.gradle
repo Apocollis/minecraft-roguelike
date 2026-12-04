@@ -44,9 +44,9 @@ configurations.configureEach {
 dependencies {
     implementation core
 
-    // Chunk Steward's pacing API, compile-only: the same build as the DEVBOX mods folder
-    // (ChunkSteward-0.3, API_VERSION 2). Refresh it whenever Steward's API changes.
-    compileOnly files('libs/ChunkSteward-0.3.jar')
+    // Chunk Steward's API, compile-only: the same build as the DEVBOX mods folder
+    // (ChunkSteward-2.0, API_VERSION 8). Refresh it whenever Steward's API changes.
+    compileOnly files('libs/ChunkSteward-2.0.jar')
 
     compileOnly "org.projectlombok:lombok:${lombok_version}"
     annotationProcessor "org.projectlombok:lombok:${lombok_version}"
