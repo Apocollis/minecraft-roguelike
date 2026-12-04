@@ -1,0 +1,13 @@
+{
+	"name" : "arcanaquest:test_10level",
+	"exclusive" : true,
+	"criteria" : {
+		"dimensionWL" : 0,
+		"weight" : 1
+	},
+	"inherit" : [
+		"arcanaquest:layout_10level",
+		"arcanaquest:rooms_10level",
+		"arcanaquest:theme_10level"
+	]
+}

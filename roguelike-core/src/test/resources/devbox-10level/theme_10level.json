@@ -1,0 +1,318 @@
+{
+	"name" : "arcanaquest:theme_10level",
+	"themes" : [
+		{
+			"level" : 0,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "stonebrick", "meta" : 0}, "weight" : 20},
+						{"type" : "METABLOCK", "data" : {"name" : "stonebrick", "meta" : 1}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "cobblestone", "meta" : 0}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "stonebrick", "meta" : 3}, "weight" : 5}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "log", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "planks", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "stone_brick_stairs"}},
+				"lightblock" : {"name" : "minecraft:glowstone"}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "planks", "meta" : 0}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "log", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "oak_stairs"}}
+			}
+		},
+		{
+			"level" : 1,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "astralsorcery:blockmarble", "meta" : 0}, "weight" : 12},
+						{"type" : "METABLOCK", "data" : {"name" : "astralsorcery:blockmarble", "meta" : 1}, "weight" : 7},
+						{"type" : "METABLOCK", "data" : {"name" : "charm:smooth_glowstone", "meta" : 0}, "weight" : 1}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "minecraft:quartz_block", "meta" : 2}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "earthworks:block_slate_slab", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "quartz_stairs"}},
+				"bars" : {"name" : "chisel:ironpane", "meta" : 6},
+				"liquid" : {"name" : "astralsorcery:fluidblockliquidstarlight"},
+				"lightblock" : {"name" : "saltmod:salt_lamp", "meta" : 0}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "astralsorcery:blockmarble", "meta" : 1}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "minecraft:quartz_block", "meta" : 2}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "quartz_stairs"}}
+			}
+		},
+		{
+			"level" : 2,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "botania:livingrock", "meta" : 0}, "weight" : 20},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:livingrock", "meta" : 1}, "weight" : 10}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "botania:livingwood", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "da:mossy_dungeon_brick", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "botania:livingrock0stairs"}},
+				"crop" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 0}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 1}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 2}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 3}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 4}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 5}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 6}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 7}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 8}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 9}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 10}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 11}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 12}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 13}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 14}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "botania:flower", "meta" : 15}, "weight" : 1}
+					]
+				},
+				"lightblock" : {"name" : "minecraft:sea_lantern"}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "botania:livingwood", "meta" : 1}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "botania:livingwood", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "botania:livingwood0stairs"}}
+			}
+		},
+		{
+			"level" : 3,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "minecraft:planks", "meta" : 5}, "weight" : 5},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 7}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 2}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 6}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 0}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "quark:custom_bookshelf", "meta" : 4}, "weight" : 1}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:log_greatwood", "meta" : 1}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "earthworks:block_slate_tile_purple", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stairs_greatwood"}},
+				"lightblock" : {"name" : "quark:duskbound_lantern"}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:plank_greatwood", "meta" : 0}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:log_greatwood", "meta" : 1}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stairs_greatwood"}}
+			}
+		},
+		{
+			"level" : 4,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "embers:ashen_brick", "meta" : 0}, "weight" : 40},
+						{"type" : "METABLOCK", "data" : {"name" : "embers:ashen_stone", "meta" : 0}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "quark:iron_plate", "meta" : 0}, "weight" : 10}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "soot:caminite_large_tile", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "embers:block_caminite_brick", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "embers:stairs_caminite_brick"}},
+				"bars" : {"name" : "chisel:ironpane", "meta" : 4},
+				"liquid" : {"name" : "minecraft:flowing_lava", "meta" : 0},
+				"lightblock" : {"name" : "cathedral:dwemer_light_normal"}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "embers:ashen_brick", "meta" : 0}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "soot:caminite_large_tile", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "soot:wrought_platform", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "embers:stairs_caminite_brick"}},
+				"liquid" : {"name" : "minecraft:flowing_lava", "meta" : 0},
+				"lightblock" : {"name" : "cathedral:dwemer_light_normal"}
+			}
+		},
+		{
+			"level" : 5,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:scorned_bricks", "meta" : 0}, "weight" : 8},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:nethersteel_sentient", "meta" : 0}, "weight" : 3},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:nethersteel_pentagram", "meta" : 0}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:nethersteel_eye", "meta" : 0}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:nethersteel_symbol", "meta" : 0}, "weight" : 1}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "bewitchment:cypress_wood", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "bewitchment:cypress_planks", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "bewitchment:cypress_wood_stairs"}},
+				"door" : {"name" : "bewitchment:block_cypress_door"},
+				"crop" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:crop_belladonna", "meta" : 7}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:crop_mandrake", "meta" : 7}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:crop_aconitum", "meta" : 7}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:crop_wormwood", "meta" : 7}, "weight" : 5},
+						{"type" : "METABLOCK", "data" : {"name" : "bewitchment:crop_hellebore", "meta" : 7}, "weight" : 5}
+					]
+				},
+				"lightblock" : {"name" : "quark:blaze_lantern"}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "bewitchment:juniper_planks", "meta" : 0}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "bewitchment:cypress_wood", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "bewitchment:cypress_wood_stairs"}}
+			}
+		},
+		{
+			"level" : 6,
+			"primary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "thaumicaugmentation:stone", "meta" : 9}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "cathedral:dwemer_block_carved", "meta" : 6}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "chisel:marble", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stairs_ancient"}},
+				"liquid" : {"name" : "minecraft:lava"},
+				"lightblock" : {"name" : "cathedral:dwemer_light_normal"},
+				"portal_wall" : {"type" : "METABLOCK", "data" : {"name" : "chisel:factory", "meta" : 11}}
+			},
+			"secondary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:arcane_stone1", "meta" : 14}, "weight" : 20},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:arcane_stone", "meta" : 1}, "weight" : 10}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "cathedral:dwemer_block_carved", "meta" : 6}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "astralsorcery:blockblackmarble", "meta" : 1}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stairs_ancient"}},
+				"liquid" : {"name" : "minecraft:lava"},
+				"lightblock" : {"name" : "cathedral:dwemer_light_normal"}
+			}
+		},
+		{
+			"level" : 7,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "soot:archaic_big_bricks", "meta" : 0}, "weight" : 40},
+						{"type" : "METABLOCK", "data" : {"name" : "embers:archaic_tile", "meta" : 0}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "quark:iron_plate", "meta" : 1}, "weight" : 10}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "embers:ashen_stone", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "embers:ashen_tile", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "embers:stairs_ashen_tile"}},
+				"bars" : {"name" : "chisel:ironpane", "meta" : 4},
+				"liquid" : {"name" : "minecraft:flowing_lava", "meta" : 0},
+				"lightblock" : {"name" : "embers:archaic_light"}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "soot:archaic_big_bricks", "meta" : 0}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "embers:ashen_stone", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "soot:wrought_platform", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "embers:stairs_ashen_tile"}},
+				"liquid" : {"name" : "minecraft:flowing_lava", "meta" : 0},
+				"lightblock" : {"name" : "embers:archaic_light"}
+			}
+		},
+		{
+			"level" : 8,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stone_arcane", "meta" : 0}, "weight" : 25},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:arcane_stone", "meta" : 1}, "weight" : 25},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:arcane_stone1", "meta" : 14}, "weight" : 20},
+						{"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stone_ancient", "meta" : 0}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stone_ancient", "meta" : 3}, "weight" : 5}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:log_greatwood", "meta" : 1}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:plank_greatwood", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stairs_greatwood"}},
+				"bars" : {"name" : "thaumicaugmentation:bars", "meta" : 0},
+				"door" : {"name" : "biomesoplenty:ebony_door"},
+				"bookshelf" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 0}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 2}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 3}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 4}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 5}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 6}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 7}, "weight" : 1}
+					]
+				},
+				"liquid" : {"name" : "thaumcraft:liquid_death"},
+				"lightblock" : {"name" : "thaumicaugmentation:stone", "meta" : 11}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "chisel:tyrian", "meta" : 13}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:log_greatwood", "meta" : 1}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:plank_greatwood", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stairs_greatwood"}},
+				"liquid" : {"name" : "thaumcraft:liquid_death"}
+			}
+		},
+		{
+			"level" : 9,
+			"primary" : {
+				"walls" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stone_arcane", "meta" : 0}, "weight" : 25},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:arcane_stone", "meta" : 1}, "weight" : 25},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:arcane_stone1", "meta" : 14}, "weight" : 20},
+						{"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stone_ancient", "meta" : 0}, "weight" : 10},
+						{"type" : "METABLOCK", "data" : {"name" : "thaumcraft:stone_ancient", "meta" : 3}, "weight" : 5}
+					]
+				},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "nb:polished_black_stone", "meta" : 0}},
+				"floor" : {"type" : "METABLOCK", "data" : {"name" : "cathedral:basalt_block_checkered", "meta" : 3}},
+				"floorslab" : {"type" : "METABLOCK", "data" : {"name" : "cathedral:basalt_slab_checkered", "meta" : 2}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "nb:black_stone_brick_stairs"}},
+				"glass" : {"name" : "atum:crystal_red_stained_glass"},
+				"bars" : {"name" : "thaumicaugmentation:bars", "meta" : 0},
+				"door" : {"name" : "biomesoplenty:ebony_door"},
+				"bookshelf" : {
+					"type" : "WEIGHTED",
+					"data" : [
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 0}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 2}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 3}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 4}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 5}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 6}, "weight" : 1},
+						{"type" : "METABLOCK", "data" : {"name" : "chisel:bookshelf_darkoak", "meta" : 7}, "weight" : 1}
+					]
+				},
+				"liquid" : {"name" : "thaumcraft:liquid_death"},
+				"lightblock" : {"name" : "thaumicaugmentation:stone", "meta" : 11}
+			},
+			"secondary" : {
+				"walls" : {"type" : "METABLOCK", "data" : {"name" : "atum:ceramic_red", "meta" : 0}},
+				"pillar" : {"type" : "METABLOCK", "data" : {"name" : "nb:polished_black_stone", "meta" : 0}},
+				"stair" : {"type" : "METABLOCK", "data" : {"name" : "nb:black_stone_brick_stairs"}},
+				"glass" : {"name" : "atum:crystal_red_stained_glass"},
+				"liquid" : {"name" : "thaumcraft:liquid_death"}
+			}
+		}
+	]
+}

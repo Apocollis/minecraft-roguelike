@@ -82,3 +82,42 @@ Before placing a dungeon, `Dungeon.canGenerateDungeonHere` / `isTooCloseToStruct
 `VILLAGE` uses the village distance; everything else on the list uses the vanilla-structures distance. Distance `<= 0` skips that check.
 
 Villages rarely generate underground loot, so a shorter village pad is intentional. Temples, mineshafts, and strongholds stay farther.
+
+## Room placement distance (ENHANCED layouts)
+
+A room entry in the dungeon settings can carry an optional `distance` saying where in the level it should sit. It is parsed into `RoomSetting.getDistance()` and used only by the ENHANCED layout placer (`layout/enhanced/EnhancedPlacer`); CLASSIC and MST ignore it.
+
+```json
+{ "type": "STUDY",    "frequency": "single", "distance": "far" }
+{ "type": "WAYSTONE", "distance": { "min": 0.0, "max": 0.35 } }
+{ "type": "LAB",      "distance": 0.5 }
+```
+
+Distance is the straight-line distance from the entrance room divided by the level's `range`: 0 is the entrance, 1 is the edge. Accepted values:
+
+| Value | Meaning |
+|-------|---------|
+| `"near"`, `"middle"`, `"far"` | the inner, middle and outer third of the range |
+| `"farthest"` | a goal, not a band: be the outermost room of the level |
+| a number 0 to 1 | around that fraction (plus or minus 0.1) |
+| `{ "min": a, "max": b }` | an explicit band, `0 <= a <= b <= 1` |
+
+If no spot in the band can be found, the room takes the legal spot nearest the band rather than being dropped. Without `distance`, built-in defaults apply: waystone in the inner half, Study / Astral Observatory / Botania Grove / Witch Altar / Ember Smeltery in the outer half. The treasure room (`REWARD`) is placed last and pushed outward, preceded by up to two obstacle rooms and the cult boss room, so the boss sits on the hop before the treasure and the obstacles lie on the route. An invalid value fails the settings load with a message naming the room.
+
+## ENHANCED layouts
+
+**Default and opt-in:** CLASSIC is the default layout type. ENHANCED is an alternate: set `"type": "enhanced"` on a level in a layout file (for example `{"level": [0, 1, 2], "type": "enhanced"}`) to use it. MST is selected the same way with `"type": "mst"`. If ENHANCED cannot place a `single` room, the treasure room or the boss, that level is built as CLASSIC and a warning is logged.
+
+Set a level's layout `type` to `"enhanced"` (in a `layout` settings file, next to `"classic"` and `"mst"`) to have the level built rooms first: the room batch is drawn, each room is placed with its real footprint, and hallways (straight, or with one bend) are added to join them. CLASSIC and MST levels are unchanged.
+
+- **Roles:** the treasure room is the outermost room, with the cult boss on the hop before it and obstacles on the way; the waystone sits in the inner half; far-preferring rooms (Study, Astral Observatory, Botania Grove, Witch Altar, Ember Smeltery) in the outer half. Single-entrance rooms prefer outer forks and dead ends.
+- **Solid sides:** other hallways stay at least 14 blocks from a Mess Hall's centre, so its fireplace and supply walls are never backed by a hallway.
+- **Loops:** about one extra hallway per 7 rooms joins rooms that are already connected. Loops never involve obstacles, anything behind an obstacle, the treasure or boss rooms, or single-entrance rooms, so they cannot be used to walk around an obstacle.
+- **Size:** CLASSIC lets a level run about half again past `range`; ENHANCED uses 1.5 times `range` as its hard limit.
+- **Fallback:** if the treasure room, the cult boss or any `single` room cannot be placed, the level is built as CLASSIC instead and a warning is logged.
+
+### ENHANCED: exit, hallway length and loops
+
+- **Exit room:** placed last, as a dead end on the outermost room that can take it (the treasure and boss rooms included, the entrance excluded). It sits at the far end of the level, as CLASSIC's end node does.
+- **Hallway length:** the empty gap between rooms is `4 + scatter/6` blocks plus up to `scatter/4` more, so hallways run about 8 to 15 blocks wall to wall on the 10-level config (a bend adds a second leg).
+- **Loops:** about one per 4 rooms, nearest pairs first, at most 50 blocks centre to centre (75 with a bend). A loop may end at an obstacle room (a second way to it) but never joins a room behind one to a room in front of it.

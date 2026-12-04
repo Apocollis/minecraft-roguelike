@@ -8,11 +8,16 @@ import com.github.fnar.minecraft.block.spawner.Spawner;
 import com.github.fnar.minecraft.block.spawner.SpawnerSettings;
 import com.github.fnar.roguelike.worldgen.generatables.thresholds.Threshold;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 
 import greymerk.roguelike.dungeon.Dungeon;
+import greymerk.roguelike.dungeon.rooms.DistanceBand;
 import greymerk.roguelike.dungeon.rooms.RoomSetting;
 import greymerk.roguelike.dungeon.settings.LevelSettings;
 import greymerk.roguelike.dungeon.settings.SettingsResolver;
@@ -39,6 +44,26 @@ public abstract class BaseRoom {
   protected int depth = 1;
   // ceiling height is the distance from the center origin to ceiling
   protected int ceilingHeight = Dungeon.VERTICAL_SPACING - depth - 1;
+
+  // Set by level layout after the node is chosen: sides with another hallway behind the wall, and
+  // how far out a hallway crosses the straight line through a side's wall.
+  @EqualsAndHashCode.Exclude
+  private Set<Direction> neighbouredSides = new HashSet<>();
+  @EqualsAndHashCode.Exclude
+  private Map<Direction, Integer> hallwaysAhead = new HashMap<>();
+
+  public void setSurroundings(Set<Direction> neighbouredSides, Map<Direction, Integer> hallwaysAhead) {
+    this.neighbouredSides = neighbouredSides;
+    this.hallwaysAhead = hallwaysAhead;
+  }
+
+  protected Set<Direction> getNeighbouredSides() {
+    return neighbouredSides;
+  }
+
+  protected Map<Direction, Integer> getHallwaysAhead() {
+    return hallwaysAhead;
+  }
 
   public BaseRoom(RoomSetting roomSetting, LevelSettings levelSettings, WorldEditor worldEditor) {
     this.roomSetting = roomSetting;
@@ -315,6 +340,15 @@ public abstract class BaseRoom {
         .down(getDepth())
         .asList().stream()
         .allMatch(worldEditor::isSolidBlock);
+  }
+
+  public RoomType getRoomType() {
+    return roomSetting.getRoomType();
+  }
+
+  /** Where in the level this room asks to sit, from its room definition (ENHANCED layouts only). */
+  public Optional<DistanceBand> getDistance() {
+    return roomSetting.getDistance();
   }
 
   protected RoomSetting getRoomSetting() {

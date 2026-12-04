@@ -3,6 +3,7 @@ package greymerk.roguelike.dungeon.rooms.prototype;
 import com.github.fnar.minecraft.block.BlockType;
 import com.github.fnar.minecraft.block.SingleBlockBrush;
 import com.github.fnar.minecraft.block.normal.StairsBlock;
+import com.github.fnar.roguelike.worldgen.generatables.thresholds.Threshold;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -96,20 +97,46 @@ public class MessRoom extends BaseRoom {
     }
 
     Collections.shuffle(nonDoors);
+    List<Direction> ordered = orderCleanSidesFirst(nonDoors, getNeighbouredSides());
 
-    switch (nonDoors.size()) {
-      case 3:
-        sideTable(nonDoors.get(2), at);
-      case 2:
-        fireplace(nonDoors.get(1), at);
-      case 1:
-        supplies(getEntrance(nonDoors), at);
-      default:
+    // supplies and fireplace only go on sides with solid ground behind them
+    if (ordered.size() >= 1 && !getNeighbouredSides().contains(ordered.get(0))) {
+      supplies(ordered.get(0), at);
+    }
+    if (ordered.size() >= 2 && !getNeighbouredSides().contains(ordered.get(1))) {
+      fireplace(ordered.get(1), at);
+    }
+    if (ordered.size() >= 3) {
+      Direction tableSide = ordered.get(2);
+      if (getHallwaysAhead().containsKey(tableSide)) {
+        generateHallwayDoorway(at, tableSide, getHallwaysAhead().get(tableSide));
+      } else {
+        sideTable(tableSide, at);
+      }
     }
 
     generateDoorways(at, entrances);
 
     return this;
+  }
+
+  /** Stable partition: sides with nothing behind them first, keeping the given (shuffled) order. */
+  static List<Direction> orderCleanSidesFirst(List<Direction> sides, java.util.Set<Direction> neighboured) {
+    List<Direction> ordered = new ArrayList<>();
+    sides.stream().filter(side -> !neighboured.contains(side)).forEach(ordered::add);
+    sides.stream().filter(neighboured::contains).forEach(ordered::add);
+    return ordered;
+  }
+
+  /** Opens the table wall to a hallway crossing straight ahead, clearing the rock between. */
+  private void generateHallwayDoorway(Coord origin, Direction dir, int hallwayDistance) {
+    int wall = getWallDist();
+    if (hallwayDistance - 1 > wall) {
+      SingleBlockBrush.AIR.fill(worldEditor, RectSolid.newRect(
+          origin.copy().translate(dir, wall + 1),
+          origin.copy().translate(dir, hallwayDistance - 1).up(2)));
+    }
+    Threshold.generateDoorway(worldEditor, levelSettings, origin.copy().translate(dir, wall), dir);
   }
 
   private void supplyCorner(Direction[] corners, Coord origin, Direction entranceDir) {

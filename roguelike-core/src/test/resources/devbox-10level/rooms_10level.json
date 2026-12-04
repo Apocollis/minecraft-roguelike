@@ -1,0 +1,64 @@
+{
+	"name" : "arcanaquest:rooms_10level",
+	"rooms" : [
+		{"level" : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "frequency" : "random", "type" : "BRICK", "weight" : 10},
+		{"level" : [0, 2, 3, 4, 5, 6, 7, 8], "frequency" : "random", "type" : "ENIKO", "weight" : 6},
+		{"level" : 1, "frequency" : "random", "type" : "ENIKO", "weight" : 8},
+		{"level" : 9, "frequency" : "random", "type" : "ENIKO", "weight" : 6, "spawnerId" : "cultist_spawners"},
+		{"level" : 4, "frequency" : "random", "type" : "FIRE", "weight" : 4},
+		{"level" : 7, "frequency" : "random", "type" : "FIRE", "weight" : 4, "spawnerId" : "firemobs"},
+		{"level" : [4, 7], "frequency" : "random", "type" : "SLIME", "weight" : 4},
+
+		{"level" : 0, "frequency" : "single", "type" : "CREEPER", "spawnerId" : "creeper_spawners"},
+		{"level" : 0, "frequency" : "single", "type" : "CRYPT", "spawnerId" : "undead_basic_spawners"},
+		{"level" : 0, "frequency" : "single", "type" : "PRISON", "spawnerId" : "undead_basic_spawners"},
+		{"level" : 0, "frequency" : "single", "type" : "CAKE"},
+
+		{"level" : 1, "frequency" : "single", "type" : "ENDER", "spawnerId" : "ender_spawners"},
+		{"level" : 1, "frequency" : "single", "type" : "ASTRAL_OBSERVATORY"},
+
+		{"level" : 2, "frequency" : "single", "type" : "BOTANIA_GROVE"},
+
+		{"level" : 3, "frequency" : "single", "type" : "STUDY"},
+		{"level" : 3, "frequency" : "single", "type" : "MUSIC"},
+
+		{"level" : 4, "frequency" : "single", "type" : "EMBER_SMELTERY"},
+
+		{"level" : 5, "frequency" : "single", "type" : "WITCH_ALTAR"},
+		{"level" : 5, "frequency" : "single", "type" : "CRYPT"},
+		{"level" : 5, "frequency" : "single", "type" : "PRISON"},
+
+		{"level" : 6, "frequency" : "single", "type" : "ENDER", "spawnerId" : "ender_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "AETHER_PORTAL", "spawnerId" : "aether_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "ATUM_PORTAL", "spawnerId" : "atum_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "AURORIAN_PORTAL", "spawnerId" : "aurorian_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "BENEATH_PORTAL", "spawnerId" : "beneath_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "TWILIGHT_PORTAL", "spawnerId" : "twilight_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "NETHER_PORTAL", "spawnerId" : "nether_spawners"},
+		{"level" : 6, "frequency" : "single", "type" : "WAYSTONE"},
+
+		{"level" : 7, "frequency" : "single", "type" : "NETHERFORT"},
+		{"level" : 7, "frequency" : "single", "type" : "PLATFORMS_2"},
+		{"level" : 7, "frequency" : "single", "type" : "FIRE", "spawnerId" : "firemobs"},
+		{"level" : 7, "frequency" : "single", "type" : "SLIME"},
+
+		{"level" : 8, "frequency" : "single", "type" : "CRYPT", "spawnerId" : "thaumic_undead_spawners"},
+
+		{"level" : 9, "frequency" : "single", "type" : "BUNKER", "spawnerId" : "cultist_spawners"},
+		{"level" : 9, "frequency" : "single", "type" : "STUDY"},
+		{"level" : 9, "frequency" : "single", "type" : "CULT_BOSS", "spawnerId" : "cultist_spawners"},
+
+		{"level" : [1, 2, 4], "frequency" : "single", "type" : "FOUNTAIN"},
+		{"level" : [2, 3, 5], "frequency" : "single", "type" : "LAB"},
+		{"level" : [1, 3, 8], "frequency" : "single", "type" : "ENCHANT"},
+		{"level" : [5, 8], "frequency" : "single", "type" : "DARKHALL"},
+		{"level" : [4, 7], "frequency" : "single", "type" : "SMALL_LIQUID_PIT"},
+		{"level" : [4, 7], "frequency" : "single", "type" : "SMITH"},
+		{"level" : [0, 4, 5, 7, 9], "frequency" : "single", "type" : "MESS"},
+		{"level" : [0, 1, 2, 4, 5, 6, 7, 8], "frequency" : "single", "type" : "STORAGE"},
+		{"level" : [8, 9], "frequency" : "single", "type" : "PLATFORMS_2", "spawnerId" : "wisp_spawners"},
+		{"level" : [8, 9], "frequency" : "single", "type" : "BLAZE", "spawnerId" : "wisp_spawners"},
+		{"level" : [4, 8, 9], "frequency" : "single", "type" : "OBSIDIAN"},
+		{"level" : [0, 1, 2, 3, 4, 5, 7, 8, 9], "frequency" : "single", "type" : "REWARD"}
+	]
+}

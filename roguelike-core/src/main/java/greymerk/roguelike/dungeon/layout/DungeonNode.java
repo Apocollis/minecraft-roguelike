@@ -2,6 +2,7 @@ package greymerk.roguelike.dungeon.layout;
 
 import com.github.fnar.util.ReportThisIssueException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import greymerk.roguelike.dungeon.Dungeon;
@@ -22,7 +23,7 @@ public class DungeonNode implements Bounded {
   private final List<Direction> entrances;
 
   public DungeonNode(List<Direction> entrances, Coord origin) {
-    this.entrances = entrances;
+    this.entrances = new ArrayList<>(entrances);
     pos = origin.copy();
   }
 

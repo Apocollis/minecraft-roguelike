@@ -6,10 +6,9 @@ import com.github.fnar.roguelike.worldgen.generatables.SpiralStaircase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import greymerk.roguelike.dungeon.base.BaseRoom;
-import greymerk.roguelike.dungeon.base.RoomIterator;
-import greymerk.roguelike.dungeon.base.RoomType;
 import greymerk.roguelike.dungeon.layout.DungeonNode;
 import greymerk.roguelike.dungeon.layout.LevelLayout;
 import greymerk.roguelike.dungeon.settings.LevelSettings;
@@ -84,42 +83,9 @@ public class DungeonLevel {
   }
 
   public Coord generateLayout(WorldEditor editor, Coord start) {
-    layout = settings.getLayoutGenerator().generate(start, editor.getRandom(start));
-    Coord end = layout.getEnd().getPosition().copy();
-    assignRooms(editor);
-    return end;
-  }
-
-  private void assignRooms(WorldEditor editor) {
-    RoomIterator roomIterator = new RoomIterator(settings, editor);
-    int count = 0;
-    int singleEntranceSkips = 0;
-    while (layout.hasEmptyRooms()) {
-      boolean budgetLeft = count < settings.getNumRooms();
-      BaseRoom toGenerate = budgetLeft
-          ? roomIterator.getDungeonRoom()
-          : RoomType.CORNER.newSingleRoomSetting().instantiate(settings, editor);
-      DungeonNode node = layout.getBestFit(toGenerate);
-      if (node == null) {
-        singleEntranceSkips++;
-        if (singleEntranceSkips > 16) {
-          toGenerate = RoomType.CORNER.newSingleRoomSetting().instantiate(settings, editor);
-          node = layout.getBestFit(toGenerate);
-          if (node == null) {
-            break;
-          }
-          node.setDungeon(toGenerate);
-          ++count;
-          singleEntranceSkips = 0;
-        }
-        continue;
-      }
-      singleEntranceSkips = 0;
-      node.setDungeon(toGenerate);
-      ++count;
-    }
-    layout.getStart().setDungeon(RoomType.LINKER.newSingleRoomSetting().instantiate(settings, editor));
-    layout.getEnd().setDungeon(RoomType.LINKERTOP.newSingleRoomSetting().instantiate(settings, editor));
+    Random random = editor.getRandom(start);
+    layout = LevelLayoutFactory.create(settings, editor, start, random).getLayout();
+    return layout.getEnd().getPosition().copy();
   }
 
   public DungeonLevel generateLinkers(WorldEditor editor, DungeonLevel previous) {

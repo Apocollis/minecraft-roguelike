@@ -16,7 +16,13 @@ public interface LayoutGenerator {
   enum Type {
 
     CLASSIC,
-    MST;
+    MST,
+    /** Rooms first, then hallways; places its own rooms, so the room assignment step is skipped. */
+    ENHANCED;
+
+    public boolean assignsRooms() {
+      return this == ENHANCED;
+    }
 
     public LayoutGenerator instantiate(LevelSettings levelSettings) {
       int numRooms = levelSettings.getNumRooms();
@@ -24,6 +30,7 @@ public interface LayoutGenerator {
       int range = levelSettings.getRange();
       switch (this) {
         case CLASSIC:
+        case ENHANCED: // the fallback when ENHANCED cannot place a required room
         default:
           return new LayoutGeneratorClassic(numRooms, scatter, range);
         case MST:

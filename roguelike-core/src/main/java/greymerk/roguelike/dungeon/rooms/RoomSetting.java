@@ -74,8 +74,14 @@ public class RoomSetting {
   private final int count;
   private final List<Integer> levels;
   private final Optional<ChestType> chestType;
+  /** Where the room wants to sit in an ENHANCED level; ignored by other layout types. */
+  private final Optional<DistanceBand> distance;
 
   public RoomSetting(RoomType roomType, String spawnerId, Frequency frequency, int weight, int count, List<Integer> levels, Optional<ChestType> chestType) {
+    this(roomType, spawnerId, frequency, weight, count, levels, chestType, Optional.empty());
+  }
+
+  public RoomSetting(RoomType roomType, String spawnerId, Frequency frequency, int weight, int count, List<Integer> levels, Optional<ChestType> chestType, Optional<DistanceBand> distance) {
     this.roomType = roomType;
     this.spawnerId = spawnerId;
     this.frequency = frequency;
@@ -83,6 +89,7 @@ public class RoomSetting {
     this.count = count;
     this.levels = levels;
     this.chestType = chestType;
+    this.distance = distance;
   }
 
   public boolean isRandom() {

@@ -19,6 +19,7 @@ public class RoomSettingParser {
   public static final String WEIGHT_KEY = "weight";
   public static final String SPAWNER_KEY = "spawnerId";
   public static final String CHEST_TYPE_KEY = "chestType";
+  public static final String DISTANCE_KEY = "distance";
 
   public static RoomSetting parse(JsonObject roomSettingJson) {
     return new RoomSetting(
@@ -28,8 +29,24 @@ public class RoomSettingParser {
         parseWeight(roomSettingJson),
         parseCount(roomSettingJson),
         parseLevelsOrDefault(roomSettingJson, ALL_LEVELS),
-        parseChestType(roomSettingJson)
+        parseChestType(roomSettingJson),
+        parseDistance(roomSettingJson)
     );
+  }
+
+  private static Optional<DistanceBand> parseDistance(JsonObject roomSettingJson) {
+    if (!roomSettingJson.has(DISTANCE_KEY) || roomSettingJson.get(DISTANCE_KEY).isJsonNull()) {
+      return Optional.empty();
+    }
+    try {
+      return Optional.of(DistanceBand.parse(roomSettingJson.get(DISTANCE_KEY)));
+    } catch (RuntimeException e) {
+      throw new RuntimeException(String.format(
+          "Room setting '%s' has an invalid '%s': %s",
+          roomSettingJson.has(TYPE_KEY) ? roomSettingJson.get(TYPE_KEY).getAsString() : "?",
+          DISTANCE_KEY,
+          e.getMessage()), e);
+    }
   }
 
   private static RoomType parseType(JsonObject roomSettingJson) {

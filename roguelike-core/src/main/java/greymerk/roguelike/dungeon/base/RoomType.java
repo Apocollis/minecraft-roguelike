@@ -118,6 +118,45 @@ public enum RoomType {
     return this == STUDY || this == SMITH;
   }
 
+  /** Rooms that should sit in the far half of the level, away from the entrance. */
+  public boolean prefersFarFromEntrance() {
+    return this == STUDY
+        || this == ASTRAL_OBSERVATORY
+        || this == BOTANIA_GROVE
+        || this == WITCH_ALTAR
+        || this == EMBER_SMELTERY;
+  }
+
+  /** Rooms with wall-mounted features that need solid ground behind at least two walls. */
+  public boolean prefersCleanSides() {
+    return this == MESS;
+  }
+
+  /** Rooms the player must get through; they try to sit on the route to the far rooms. */
+  public boolean isObstacle() {
+    return this == PLATFORMS || this == PLATFORMS_2 || this == PIT || this == SMALL_LIQUID_PIT;
+  }
+
+  /** Lower places first, so later rooms can be positioned relative to earlier ones. */
+  public int placementPriority() {
+    if (this == REWARD) {
+      return 0;
+    }
+    if (this == CULT_BOSS) {
+      return 1;
+    }
+    if (this == WAYSTONE) {
+      return 2;
+    }
+    if (prefersFarFromEntrance()) {
+      return 3;
+    }
+    if (isObstacle()) {
+      return 4;
+    }
+    return 5;
+  }
+
   public static RoomType getRandomIntersection(Random random) {
     List<RoomType> intersections = getIntersections();
     return intersections.get(random.nextInt(intersections.size()));
